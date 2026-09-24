@@ -1,0 +1,2640 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LINX MCP LECTOR — Control de Memoria Android en Tiempo Real con IA</title>
+    <meta name="description" content="Lee la memoria de cualquier juego directamente, edita variables en tiempo real con Inteligencia Artificial, auto-actualiza en caliente sin cerrar el juego y visualiza un HUD ESP a 120 FPS.">
+    <meta name="theme-color" content="#04070c">
+    <meta name="color-scheme" content="dark">
+    <link rel="canonical" href="https://uam.lol/mcp">
+    <link rel="icon" type="image/x-icon" href="favicon.ico?v=2">
+    <link rel="apple-touch-icon" href="icono-512.jpg?v=2">
+    <!-- Open Graph / Twitter -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="LINX MCP LECTOR">
+    <meta property="og:title" content="LINX MCP LECTOR — Control de Memoria Android en Tiempo Real con IA">
+    <meta property="og:description" content="Lectura de memoria externa Zero-Injection, hot-reload del daemon en menos de 400ms y catálogo MCP completo para que tu IA inspeccione y edite la RAM en vivo.">
+    <meta property="og:url" content="https://uam.lol/mcp">
+    <meta property="og:image" content="https://uam.lol/icono-512.jpg?v=2">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="LINX MCP LECTOR — Control de Memoria Android con IA">
+    <meta name="twitter:description" content="Zero-Injection, MCP Ready y Hot-Reload en menos de 400ms. Open Source.">
+    <meta name="twitter:image" content="https://uam.lol/icono-512.jpg?v=2">
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "LINX MCP LECTOR",
+        "url": "https://uam.lol/mcp",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Android, Windows",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "description": "Plataforma de análisis de memoria externa para Unreal Engine 4 en Android ARM64 con interfaz MCP para asistentes de IA."
+    }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-base: #04070c;
+            --bg-surface: #090f18;
+            --bg-card: rgba(11, 18, 30, 0.85);
+            --bg-card-hover: rgba(16, 26, 44, 0.95);
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-glow: rgba(0, 240, 255, 0.4);
+            --border-purple: rgba(168, 85, 247, 0.4);
+            
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-tertiary: #64748b;
+            
+            --cyan: #00f0ff;
+            --cyan-glow: rgba(0, 240, 255, 0.25);
+            --blue: #38bdf8;
+            --purple: #a855f7;
+            --purple-glow: rgba(168, 85, 247, 0.25);
+            --emerald: #10b981;
+            --amber: #f59e0b;
+            --rose: #f43f5e;
+            
+            --font-head: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+            --font-main: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'Fira Code', monospace;
+            --radius-lg: 18px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(ellipse 90% 55% at 50% -12%, rgba(0, 240, 255, 0.11), transparent 65%),
+                radial-gradient(ellipse 55% 45% at 105% 18%, rgba(168, 85, 247, 0.09), transparent 60%),
+                radial-gradient(ellipse 50% 40% at -5% 55%, rgba(255, 0, 122, 0.06), transparent 60%),
+                linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 100% 100%, 46px 46px, 46px 46px;
+        }
+
+        /* Lightweight panel glow — pure gradients, no blur filters (GPU friendly) */
+        .glow-panel { position: relative; }
+        .glow-panel::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            background:
+                radial-gradient(65% 90% at 50% -25%, rgba(0, 240, 255, 0.13), transparent 70%),
+                radial-gradient(55% 80% at 88% 115%, rgba(168, 85, 247, 0.11), transparent 70%);
+        }
+        .glow-panel.emerald::before {
+            background:
+                radial-gradient(65% 90% at 50% -25%, rgba(16, 185, 129, 0.12), transparent 70%),
+                radial-gradient(55% 80% at 88% 115%, rgba(0, 240, 255, 0.08), transparent 70%);
+        }
+        .glow-panel.fire::before {
+            background:
+                radial-gradient(65% 90% at 50% -25%, rgba(245, 158, 11, 0.13), transparent 70%),
+                radial-gradient(55% 80% at 88% 115%, rgba(255, 0, 122, 0.10), transparent 70%);
+        }
+        .glow-panel.magenta::before {
+            background:
+                radial-gradient(65% 90% at 50% -25%, rgba(255, 0, 122, 0.12), transparent 70%),
+                radial-gradient(55% 80% at 88% 115%, rgba(168, 85, 247, 0.12), transparent 70%);
+        }
+
+        /* Container */
+        .container {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Icons */
+        .icon {
+            width: 20px;
+            height: 20px;
+            fill: none !important;
+            stroke: var(--cyan) !important;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            display: inline-block;
+            vertical-align: middle;
+            filter: drop-shadow(0 0 5px rgba(0, 240, 255, 0.4));
+        }
+
+        .icon-lg {
+            width: 28px;
+            height: 28px;
+            fill: none !important;
+            stroke: var(--cyan) !important;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            display: inline-block;
+            vertical-align: middle;
+            filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.6));
+        }        /* Header Navigation */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(4, 7, 12, 0.92);
+            -webkit-backdrop-filter: blur(20px);
+            backdrop-filter: blur(20px);
+        }
+        .header::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.45) 30%, rgba(168, 85, 247, 0.45) 70%, transparent);
+        }
+
+        .nav-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text-primary);
+        }
+
+        .brand-icon-box {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.25), rgba(168, 85, 247, 0.25));
+            border: 1px solid var(--cyan);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 14px rgba(0, 240, 255, 0.4);
+        }
+
+        .brand-text {
+            font-family: var(--font-head);
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-text span {
+            color: #a855f7;
+            text-shadow: 0 0 12px rgba(168, 85, 247, 0.55);
+        }
+
+        .brand-icon-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: inherit;
+        }
+
+        .footer-brand img {
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            box-shadow: 0 0 8px rgba(0, 240, 255, 0.35);
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .nav-menu a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 700;
+            transition: all 0.2s ease;
+        }
+
+        .nav-menu a:hover {
+            color: var(--cyan);
+            text-shadow: 0 0 8px var(--cyan);
+        }
+
+        .nav-icon-links {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: 6px;
+        }
+
+        .nav-icon-btn {
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .nav-icon-btn:hover {
+            background: rgba(0, 240, 255, 0.12);
+            border-color: var(--cyan);
+            color: var(--cyan);
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .nav-icon-btn .icon {
+            width: 16px;
+            height: 16px;
+            stroke: currentColor !important;
+            filter: none;
+        }
+        .nav-icon-btn:hover .icon {
+            stroke: var(--cyan) !important;
+        }
+
+        /* Hamburger button (3 lines) */
+        .menu-toggle {
+            display: none;
+            width: 34px;
+            height: 34px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .menu-toggle .icon {
+            width: 18px;
+            height: 18px;
+            stroke: var(--cyan) !important;
+            filter: none;
+        }
+
+        .menu-toggle:hover {
+            border-color: var(--cyan);
+            background: rgba(0, 240, 255, 0.12);
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 44px 0 28px;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 4px 14px;
+            background: rgba(0, 240, 255, 0.08);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            border-radius: 20px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            color: var(--cyan);
+            margin-bottom: 16px;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-live-dot {
+            width: 7px;
+            height: 7px;
+            background: var(--cyan);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--cyan);
+            animation: blink 2s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.3; transform: scale(1.3); }
+        }
+
+        .hero h1 {
+            font-family: var(--font-head);
+            font-size: 2.25rem;
+            font-weight: 900;
+            line-height: 1.2;
+            letter-spacing: -1px;
+            margin-bottom: 16px;
+            max-width: 900px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .gradient-title {
+            background: linear-gradient(90deg, #00f0ff, #38bdf8, #a855f7, #ff007a, #00f0ff);
+            background-size: 250% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientShift 9s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .hero-banner-box {
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.1), rgba(168, 85, 247, 0.08));
+            border: 1px solid rgba(0, 240, 255, 0.35);
+            border-radius: var(--radius-md);
+            padding: 14px 22px;
+            max-width: 840px;
+            margin: 0 auto 22px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 240, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-banner-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 3px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--cyan), var(--purple));
+        }
+
+        .hero-banner-desc {
+            font-size: 0.95rem;
+            color: #e2e8f0;
+            line-height: 1.55;
+            text-align: left;
+        }
+
+        .hero-banner-desc strong {
+            color: #fff;
+            font-weight: 800;
+        }
+
+        .hero-actions {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border-radius: var(--radius-sm);
+            font-size: 0.88rem;
+            font-weight: 800;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            font-family: var(--font-head);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00f0ff 0%, #38bdf8 40%, #a855f7 100%);
+            color: #000;
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.35), 0 0 30px rgba(168, 85, 247, 0.25);
+            animation: btnPulse 2s infinite;
+        }
+
+        /* Boton Descargar */
+        .btn-download {
+            background: rgba(0, 240, 255, 0.08);
+            color: var(--cyan);
+            border: 1px solid rgba(0, 240, 255, 0.55);
+            box-shadow: 0 0 18px rgba(0, 240, 255, 0.22), inset 0 0 14px rgba(0, 240, 255, 0.07);
+        }
+        .btn-download:hover {
+            transform: translateY(-2px);
+            background: rgba(0, 240, 255, 0.16);
+            box-shadow: 0 6px 26px rgba(0, 240, 255, 0.4);
+        }
+        .btn-download .icon { stroke: var(--cyan); }
+
+        /* Modal de descarga */
+        .dl-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(2, 5, 10, 0.78);
+            -webkit-backdrop-filter: blur(6px);
+            backdrop-filter: blur(6px);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s ease, visibility 0.25s;
+        }
+        .dl-overlay.open { opacity: 1; visibility: visible; }
+
+        .dl-modal {
+            position: relative;
+            width: 100%;
+            max-width: 520px;
+            max-height: 85vh;
+            overflow-y: auto;
+            background: var(--bg-surface);
+            border: 1px solid rgba(0, 240, 255, 0.35);
+            border-radius: var(--radius-md);
+            padding: 28px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.7), 0 0 40px rgba(0, 240, 255, 0.1);
+            transform: translateY(18px) scale(0.97);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .dl-overlay.open .dl-modal { transform: translateY(0) scale(1); }
+
+        .dl-close {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 34px;
+            height: 34px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            font-size: 1.15rem;
+            line-height: 1;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .dl-close:hover { border-color: #f43f5e; color: #f43f5e; background: rgba(244, 63, 94, 0.08); }
+
+        .dl-head h3 {
+            margin: 6px 0 8px;
+            font-family: var(--font-head);
+            font-size: 1.35rem;
+            color: #fff;
+        }
+        .dl-head p { margin: 0 0 20px; font-size: 0.88rem; color: var(--text-secondary); }
+
+        .dl-list { display: flex; flex-direction: column; gap: 10px; }
+
+        .dl-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+        .dl-item:hover {
+            border-color: rgba(0, 240, 255, 0.55);
+            background: rgba(0, 240, 255, 0.07);
+            transform: translateX(4px);
+        }
+        .dl-ico {
+            width: 42px;
+            height: 42px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 240, 255, 0.08);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            border-radius: var(--radius-sm);
+        }
+        .dl-ico svg { width: 20px; height: 20px; stroke: var(--cyan); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .dl-ico img {
+            display: block;
+            max-width: 36px;
+            max-height: 26px;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+        }
+        .dl-info { flex: 1; min-width: 0; }
+        .dl-info strong { display: block; color: var(--text-primary); font-size: 0.92rem; word-break: break-all; }
+        .dl-info span { display: block; margin-top: 3px; font-size: 0.76rem; color: var(--text-secondary); }
+        .dl-go {
+            flex-shrink: 0;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: var(--cyan);
+        }
+
+        .dl-note {
+            margin: 18px 0 0;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+        .dl-note a { color: var(--cyan); text-decoration: none; }
+        .dl-note a:hover { text-decoration: underline; }
+
+        @keyframes btnPulse {
+            0% { box-shadow: 0 0 15px rgba(0, 240, 255, 0.35), 0 0 20px rgba(168, 85, 247, 0.2); }
+            50% { box-shadow: 0 0 28px rgba(0, 240, 255, 0.7), 0 0 40px rgba(168, 85, 247, 0.45); }
+            100% { box-shadow: 0 0 15px rgba(0, 240, 255, 0.35), 0 0 20px rgba(168, 85, 247, 0.2); }
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 34px rgba(0, 240, 255, 0.7), 0 0 50px rgba(168, 85, 247, 0.5);
+            animation: none;
+        }
+
+        .btn-primary .icon {
+            stroke: #000 !important;
+            filter: none;
+            width: 16px;
+            height: 16px;
+        }
+
+        .btn-secondary {
+            background: rgba(20, 30, 48, 0.8);
+            color: #fff;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(30, 45, 70, 0.9);
+            border-color: var(--cyan);
+            transform: translateY(-2px);
+            box-shadow: 0 0 16px rgba(0, 240, 255, 0.25);
+        }
+
+        .btn-secondary .icon {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-top: 10px;
+        }
+
+        .metric-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            padding: 14px 16px;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.25s ease;
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .metric-card:hover {
+            border-color: rgba(0, 240, 255, 0.45);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        }
+
+        .metric-card:hover::before {
+            opacity: 1;
+        }
+
+        .metric-icon-wrap {
+            width: 34px;
+            height: 34px;
+            border-radius: var(--radius-sm);
+            background: rgba(0, 240, 255, 0.1);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+        }
+
+        .metric-icon-wrap .icon-lg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .metric-value {
+            font-family: var(--font-head);
+            font-size: 1.3rem;
+            font-weight: 900;
+            color: #fff;
+            margin-bottom: 2px;
+            letter-spacing: -0.5px;
+        }
+
+        .metric-label {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            line-height: 1.35;
+        }
+
+        /* Section Layout */
+        .section {
+            padding: 46px 0;
+            position: relative;
+        }
+
+        .section-alt {
+            background: rgba(8, 13, 22, 0.7);
+            border-top: 1px solid var(--border-subtle);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 720px;
+            margin: 0 auto 30px;
+        }
+
+        .section-tag {
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--cyan);
+            margin-bottom: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .section-header h2 {
+            font-family: var(--font-head);
+            font-size: 1.75rem;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            margin-bottom: 8px;
+        }
+
+        .section-header p {
+            color: var(--text-secondary);
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+
+        /* ============================================================
+           SPECIAL EPIC SHOWCASE: AUTO-UPDATER & HOT-RELOAD
+           ============================================================ */
+        .showcase-card {
+            background: linear-gradient(135deg, rgba(16, 26, 44, 0.9), rgba(11, 18, 30, 0.95));
+            border: 1px solid rgba(0, 240, 255, 0.4);
+            border-radius: var(--radius-md);
+            padding: 24px 28px;
+            position: relative;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5), 0 0 25px rgba(0, 240, 255, 0.12);
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 24px;
+            align-items: center;
+        }
+
+        .showcase-content h3 {
+            font-family: var(--font-head);
+            font-size: 1.45rem;
+            font-weight: 900;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+
+        .showcase-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 10px;
+            background: rgba(168, 85, 247, 0.15);
+            border: 1px solid var(--purple);
+            border-radius: 16px;
+            color: #d8b4fe;
+            font-size: 0.7rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .showcase-content p {
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+            margin-bottom: 14px;
+            line-height: 1.55;
+        }
+
+        .showcase-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .showcase-list li {
+            position: relative;
+            padding-left: 20px;
+            color: #cbd5e1;
+            font-size: 0.84rem;
+            line-height: 1.45;
+        }
+
+        .showcase-list li::before {
+            content: "⚡";
+            position: absolute;
+            left: 0;
+            color: var(--cyan);
+            font-size: 0.8rem;
+        }
+
+        .showcase-terminal {
+            background: #020408;
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            border-radius: var(--radius-sm);
+            padding: 14px 18px;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: #38bdf8;
+            box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.8);
+        }
+
+        .showcase-terminal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* Pipeline Steps */
+        .pipeline-flow {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            max-width: 860px;
+            margin: 0 auto;
+        }
+
+        .flow-step {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 18px 22px;
+            transition: all 0.25s ease;
+        }
+
+        .flow-step:hover {
+            border-color: rgba(0, 240, 255, 0.4);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+        }
+
+        .flow-step-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            margin-bottom: 12px;
+        }
+
+        .step-number-badge {
+            min-width: 36px;
+            height: 36px;
+            border-radius: var(--radius-sm);
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.25), rgba(56, 189, 248, 0.1));
+            border: 1px solid var(--cyan);
+            color: var(--cyan);
+            font-family: var(--font-head);
+            font-size: 1rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
+        }
+
+        .step-title-box h3 {
+            font-family: var(--font-head);
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 2px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .step-title-box p {
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+        }
+
+        .terminal-box {
+            background: #020408;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-sm);
+            padding: 12px 16px;
+            position: relative;
+            font-family: var(--font-mono);
+            font-size: 0.82rem;
+            line-height: 1.55;
+            margin-top: 10px;
+        }
+
+        .terminal-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .terminal-dots {
+            display: flex;
+            gap: 5px;
+        }
+
+        .tdot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        .tdot-red { background: #ef4444; }
+        .tdot-yellow { background: #f59e0b; }
+        .tdot-green { background: #10b981; }
+
+        .terminal-title {
+            font-size: 0.7rem;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .copy-trigger {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #cbd5e1;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-family: var(--font-main);
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .copy-trigger:hover {
+            background: var(--cyan);
+            color: #000;
+            border-color: var(--cyan);
+        }
+
+        /* Features Matrix - 3 COLUMNS ON DESKTOP */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .feature-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            transition: all 0.25s ease;
+        }
+
+        .feature-item:hover {
+            background: var(--bg-card-hover);
+            border-color: rgba(0, 240, 255, 0.45);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+        }
+
+        .feat-icon-box {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-sm);
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.18), rgba(56, 189, 248, 0.08));
+            border: 1px solid var(--cyan);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+            box-shadow: 0 0 12px rgba(0, 240, 255, 0.3);
+        }
+
+        .feat-icon-box .icon-lg {
+            width: 20px;
+            height: 20px;
+        }
+
+        .feature-item h3 {
+            font-family: var(--font-head);
+            font-size: 1.08rem;
+            font-weight: 800;
+            margin-bottom: 6px;
+            color: #fff;
+        }
+
+        .feature-item p {
+            color: var(--text-secondary);
+            font-size: 0.86rem;
+            line-height: 1.5;
+        }
+
+        /* MCP Interactive Catalog */
+        .catalog-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 22px 24px;
+        }
+
+        .catalog-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-subtle);
+            margin-bottom: 18px;
+        }
+
+        .cat-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            padding: 7px 14px;
+            border-radius: var(--radius-sm);
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .cat-tab:hover {
+            color: #fff;
+            border-color: var(--cyan);
+        }
+
+        .cat-tab.active {
+            background: var(--cyan);
+            color: #000;
+            border-color: var(--cyan);
+            box-shadow: 0 0 12px rgba(0, 240, 255, 0.4);
+        }
+
+        .cat-tab.active .icon {
+            stroke: #000 !important;
+            filter: none;
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .tool-card {
+            background: rgba(4, 7, 12, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: var(--radius-sm);
+            padding: 12px 14px;
+            transition: all 0.2s ease;
+        }
+
+        .tool-card:hover {
+            border-color: var(--blue);
+            transform: translateY(-2px);
+        }
+
+        .tool-name {
+            font-family: var(--font-mono);
+            color: var(--cyan);
+            font-size: 0.88rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tool-name .icon {
+            width: 14px;
+            height: 14px;
+        }
+
+        .tool-desc {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            line-height: 1.45;
+        }
+
+        /* Call To Action */
+        .cta-box {
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.12), rgba(168, 85, 247, 0.1));
+            border: 1px solid rgba(0, 240, 255, 0.4);
+            border-radius: var(--radius-md);
+            padding: 40px 24px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 16px 45px rgba(0, 0, 0, 0.5), 0 0 25px rgba(0, 240, 255, 0.15);
+        }
+
+        .cta-box h2 {
+            font-family: var(--font-head);
+            font-size: 2rem;
+            font-weight: 900;
+            letter-spacing: -0.5px;
+            margin-bottom: 10px;
+        }
+
+        .cta-box p {
+            color: #cbd5e1;
+            font-size: 0.95rem;
+            max-width: 650px;
+            margin: 0 auto 24px;
+        }
+
+        /* Footer */
+        .footer {
+            background: #020408;
+            padding: 24px 0;
+            position: relative;
+        }
+        .footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.35), rgba(168, 85, 247, 0.35), transparent);
+        }
+
+        .footer-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .footer-brand {
+            font-family: var(--font-head);
+            font-weight: 800;
+            color: var(--cyan);
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .footer-brand .icon {
+            width: 16px;
+            height: 16px;
+        }
+
+        .footer-links {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.82rem;
+            transition: color 0.2s;
+        }
+
+        .footer-links a:hover {
+            color: var(--cyan);
+        }
+
+        /* Toast */
+        .toast-msg {
+            position: fixed;
+            bottom: 78px;
+            right: 20px;
+            background: var(--cyan);
+            color: #000;
+            padding: 10px 18px;
+            border-radius: var(--radius-sm);
+            font-weight: 800;
+            font-size: 0.82rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.6);
+            transform: translateY(120px);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 1000;
+        }
+
+        .toast-msg.visible {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        @media (max-width: 1024px) {
+            .features-grid { grid-template-columns: repeat(2, 1fr); }
+            .tools-grid { grid-template-columns: repeat(2, 1fr); }
+            .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+            .showcase-card { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 820px) {
+            .menu-toggle { display: flex; }
+            .nav-menu {
+                position: fixed;
+                top: 57px;
+                left: 0;
+                width: 100%;
+                background: rgba(4, 7, 12, 0.98);
+                backdrop-filter: blur(20px);
+                border-bottom: 1px solid var(--border-subtle);
+                flex-direction: column;
+                padding: 20px 24px;
+                gap: 16px;
+                align-items: flex-start;
+                display: none;
+                box-shadow: 0 16px 30px rgba(0, 0, 0, 0.85);
+            }
+            .nav-menu.open { display: flex; }
+            .nav-icon-links { margin-left: 0; margin-top: 8px; gap: 12px; }
+            .hero h1 { font-size: 1.85rem; }
+            .hero-banner-box { padding: 14px 16px; }
+            .cta-box h2 { font-size: 1.6rem; }
+            .features-grid { grid-template-columns: 1fr; }
+            .tools-grid { grid-template-columns: 1fr; }
+            .metrics-grid { grid-template-columns: 1fr; }
+        }
+
+        /* Google Translate Widget Styling */
+        #google_translate_element select {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            padding: 6px 12px;
+            border-radius: var(--radius-sm);
+            font-family: var(--font-main);
+            font-size: 0.85rem;
+            outline: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        /* Hide Google Translate top bar */
+        .skiptranslate iframe { display: none !important; }
+        body { top: 0 !important; }
+        
+        /* Custom Lang Selector (dropdown con banderas SVG) */
+        .lang-dd { position: relative; margin-right: 10px; }
+        .lang-btn {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            padding: 6px 10px;
+            border-radius: var(--radius-sm);
+            font-family: var(--font-main);
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            outline: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .lang-btn:hover, .lang-dd.open .lang-btn {
+            border-color: var(--cyan);
+            color: var(--cyan);
+            background: rgba(0, 240, 255, 0.12);
+        }
+        .lang-btn .lg-chev { font-size: 0.6rem; transition: transform 0.25s ease; }
+        .lang-dd.open .lg-chev { transform: rotate(180deg); }
+
+        .flg {
+            width: 19px;
+            height: 13px;
+            border-radius: 2px;
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18);
+            flex-shrink: 0;
+        }
+
+        .lang-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            right: 0;
+            z-index: 1200;
+            min-width: 175px;
+            padding: 6px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), 0 0 24px rgba(0, 240, 255, 0.06);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-6px);
+            transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s;
+        }
+        .lang-dd.open .lang-menu { opacity: 1; visibility: visible; transform: translateY(0); }
+
+        .lang-opt {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            background: transparent;
+            border: 0;
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            font-family: var(--font-main);
+            font-size: 0.85rem;
+            font-weight: 500;
+            padding: 8px 10px;
+            cursor: pointer;
+            text-align: left;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+        .lang-opt:hover { background: rgba(0, 240, 255, 0.08); color: var(--text-primary); }
+        .lang-opt.selected { color: var(--cyan); background: rgba(0, 240, 255, 0.07); }
+        .lang-opt.selected::after { content: '\2713'; margin-left: auto; font-size: 0.75rem; }
+
+        /* ===== Visual system v2 ===== */
+        ::selection { background: rgba(0, 240, 255, 0.28); color: #fff; }
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: #04070c; }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #0e7490, #7c3aed); border-radius: 8px; border: 2px solid #04070c; }
+
+        /* Section identity tints */
+        .tint-blue    { background-image: radial-gradient(ellipse 60% 55% at 50% 0%, rgba(56, 189, 248, 0.05), transparent 70%); }
+        .tint-emerald { background-image: radial-gradient(ellipse 60% 55% at 50% 0%, rgba(16, 185, 129, 0.055), transparent 70%); }
+        .tint-purple  { background-image: radial-gradient(ellipse 60% 55% at 50% 0%, rgba(168, 85, 247, 0.06), transparent 70%); }
+        .tint-amber   { background-image: radial-gradient(ellipse 60% 55% at 50% 0%, rgba(245, 158, 11, 0.05), transparent 70%); }
+
+        /* Section tag + h2 underline follow section accent */
+        .section-tag { color: var(--ac, var(--cyan)); }
+        .section-tag .icon { stroke: var(--ac, var(--cyan)) !important; }
+        .section-header h2::after {
+            content: '';
+            display: block;
+            width: 92px;
+            height: 3px;
+            margin: 12px auto 0;
+            border-radius: 2px;
+            background: linear-gradient(90deg, transparent, var(--ac, var(--cyan)), transparent);
+        }
+
+        /* HUD corner brackets on cards */
+        .feature-item::before, .feature-item::after,
+        .flow-step::before, .flow-step::after,
+        .showcase-card::before, .showcase-card::after {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            opacity: 0.45;
+            pointer-events: none;
+            transition: opacity 0.25s ease, width 0.25s ease, height 0.25s ease;
+        }
+        .feature-item::before, .flow-step::before, .showcase-card::before {
+            top: -1px; left: -1px;
+            border-top: 2px solid var(--ac, var(--cyan));
+            border-left: 2px solid var(--ac, var(--cyan));
+            border-top-left-radius: var(--radius-md);
+        }
+        .feature-item::after, .flow-step::after, .showcase-card::after {
+            bottom: -1px; right: -1px;
+            border-bottom: 2px solid var(--ac, var(--cyan));
+            border-right: 2px solid var(--ac, var(--cyan));
+            border-bottom-right-radius: var(--radius-md);
+        }
+        .feature-item:hover::before, .feature-item:hover::after,
+        .flow-step:hover::before, .flow-step:hover::after {
+            opacity: 1;
+            width: 22px;
+            height: 22px;
+        }
+
+        /* Hero two-column layout with live console */
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.12fr 0.88fr;
+            gap: 36px;
+            align-items: center;
+        }
+        .hero-copy { text-align: left; }
+        .hero-copy h1 {
+            margin: 0 0 18px;
+            font-size: 2.5rem;
+        }
+        .hero-copy .hero-actions { justify-content: flex-start; }
+        .hero-banner-box { margin: 0 0 22px; }
+
+        .hero-console {
+            background: rgba(6, 10, 16, 0.92);
+            border: 1px solid rgba(0, 240, 255, 0.28);
+            border-radius: var(--radius-md);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 30px rgba(0, 240, 255, 0.08);
+            overflow: hidden;
+            animation: consoleFloat 7s ease-in-out infinite;
+        }
+        @keyframes consoleFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        .hc-titlebar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            background: rgba(255, 255, 255, 0.02);
+        }
+        .hc-title {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            flex: 1;
+            text-align: center;
+        }
+        .hc-live {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.68rem;
+            font-weight: 800;
+            color: var(--emerald);
+        }
+        .hc-body {
+            padding: 16px 18px 18px;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            line-height: 1.95;
+            position: relative;
+        }
+        .hc-row { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .hc-k { color: #64748b; }
+        .hc-cy { color: var(--cyan); }
+        .hc-gr { color: var(--emerald); }
+        .hc-or { color: var(--amber); }
+        .hc-ok { color: var(--emerald); font-weight: 700; }
+        .hc-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px dashed rgba(255, 255, 255, 0.12);
+        }
+        .hc-stats div { text-align: center; }
+        .hc-stats b { display: block; font-family: var(--font-head); font-size: 1.15rem; color: #fff; letter-spacing: -0.5px; }
+        .hc-stats span { font-size: 0.62rem; letter-spacing: 1px; color: var(--text-tertiary); text-transform: uppercase; }
+
+        /* Scanline overlay for terminals */
+        .scanlines::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.028) 0 1px, transparent 1px 3px);
+        }
+
+        /* Showcase amber identity */
+        .showcase-card.accent-amber {
+            border-color: rgba(245, 158, 11, 0.4);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5), 0 0 25px rgba(245, 158, 11, 0.1);
+        }
+        .showcase-card.accent-amber .showcase-badge {
+            background: rgba(245, 158, 11, 0.12);
+            border-color: #f59e0b;
+            color: #fcd34d;
+        }
+        .showcase-card.accent-amber .showcase-badge .icon { stroke: #fcd34d !important; }
+        .showcase-card.accent-amber .showcase-terminal { border-color: rgba(245, 158, 11, 0.35); }
+
+        /* Final CTA magenta identity */
+        .cta-box.magenta {
+            border-color: rgba(255, 0, 122, 0.4);
+            background: linear-gradient(135deg, rgba(255, 0, 122, 0.1), rgba(168, 85, 247, 0.12));
+            box-shadow: 0 16px 45px rgba(0, 0, 0, 0.5), 0 0 25px rgba(255, 0, 122, 0.12);
+        }
+
+        @media (max-width: 1024px) {
+            .hero-grid { grid-template-columns: 1fr; gap: 28px; }
+            .hero-console { max-width: 640px; margin: 0 auto; width: 100%; }
+        }
+        @media (max-width: 820px) {
+            .hero-copy h1 { font-size: 1.85rem; }
+        }
+
+        /* ===== Multi-accent color system ===== */
+        .accent-cyan    { --ac: #00f0ff; --ac-soft: rgba(0, 240, 255, 0.1);   --ac-border: rgba(0, 240, 255, 0.45);  --ac-glow: rgba(0, 240, 255, 0.35); }
+        .accent-blue    { --ac: #38bdf8; --ac-soft: rgba(56, 189, 248, 0.1);  --ac-border: rgba(56, 189, 248, 0.45); --ac-glow: rgba(56, 189, 248, 0.35); }
+        .accent-emerald { --ac: #10b981; --ac-soft: rgba(16, 185, 129, 0.1);  --ac-border: rgba(16, 185, 129, 0.45); --ac-glow: rgba(16, 185, 129, 0.35); }
+        .accent-purple  { --ac: #a855f7; --ac-soft: rgba(168, 85, 247, 0.12); --ac-border: rgba(168, 85, 247, 0.5);  --ac-glow: rgba(168, 85, 247, 0.4); }
+        .accent-amber   { --ac: #f59e0b; --ac-soft: rgba(245, 158, 11, 0.1);  --ac-border: rgba(245, 158, 11, 0.45); --ac-glow: rgba(245, 158, 11, 0.35); }
+        .accent-rose    { --ac: #f43f5e; --ac-soft: rgba(244, 63, 94, 0.1);   --ac-border: rgba(244, 63, 94, 0.45);  --ac-glow: rgba(244, 63, 94, 0.35); }
+
+        .metric-card::before {
+            background: linear-gradient(90deg, transparent, var(--ac, var(--cyan)), transparent);
+        }
+        .metric-card:hover {
+            border-color: var(--ac-border, rgba(0, 240, 255, 0.45));
+        }
+        .metric-icon-wrap {
+            background: var(--ac-soft, rgba(0, 240, 255, 0.1));
+            border-color: var(--ac-border, rgba(0, 240, 255, 0.3));
+        }
+        .metric-icon-wrap .icon-lg {
+            stroke: var(--ac, var(--cyan)) !important;
+            filter: drop-shadow(0 0 6px var(--ac-glow, rgba(0, 240, 255, 0.4)));
+        }
+
+        .feature-item:hover {
+            border-color: var(--ac-border, rgba(0, 240, 255, 0.45));
+        }
+        .feature-item .feat-icon-box {
+            background: var(--ac-soft, linear-gradient(135deg, rgba(0, 240, 255, 0.18), rgba(56, 189, 248, 0.08)));
+            border-color: var(--ac, var(--cyan));
+            box-shadow: 0 0 12px var(--ac-glow, rgba(0, 240, 255, 0.3));
+        }
+        .feature-item .feat-icon-box .icon-lg,
+        .feature-item .feat-icon-box .icon {
+            stroke: var(--ac, var(--cyan)) !important;
+            filter: drop-shadow(0 0 6px var(--ac-glow, rgba(0, 240, 255, 0.4)));
+        }
+
+        .flow-step:hover {
+            border-color: var(--ac-border, rgba(0, 240, 255, 0.4));
+        }
+        .flow-step .step-number-badge {
+            background: var(--ac-soft, linear-gradient(135deg, rgba(0, 240, 255, 0.25), rgba(56, 189, 248, 0.1)));
+            border-color: var(--ac, var(--cyan));
+            color: var(--ac, var(--cyan));
+            box-shadow: 0 0 12px var(--ac-glow, rgba(0, 240, 255, 0.25));
+        }
+        .flow-step .step-title-box .icon {
+            stroke: var(--ac, var(--cyan)) !important;
+        }
+
+        /* ===== UX Enhancements ===== */
+        :focus-visible {
+            outline: 2px solid var(--cyan);
+            outline-offset: 2px;
+            border-radius: 4px;
+        }
+
+        .nav-menu a.active {
+            color: var(--cyan);
+            text-shadow: 0 0 8px var(--cyan);
+        }
+
+        /* Reveal on scroll */
+        .reveal {
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: none;
+        }
+
+        /* Back to top */
+        .back-top {
+            position: fixed;
+            bottom: 22px;
+            right: 22px;
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(9, 15, 24, 0.9);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            cursor: pointer;
+            z-index: 900;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+        }
+        .back-top.visible {
+            opacity: 1;
+            pointer-events: auto;
+            transform: none;
+        }
+        .back-top:hover {
+            border-color: var(--cyan);
+            color: var(--cyan);
+            box-shadow: 0 0 14px rgba(0, 240, 255, 0.35);
+        }
+        .back-top .icon {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor !important;
+            filter: none;
+        }
+
+        /* Terminal caret */
+        .term-caret {
+            display: inline-block;
+            width: 8px;
+            height: 14px;
+            background: var(--cyan);
+            margin-left: 4px;
+            vertical-align: middle;
+            animation: caretBlink 1s steps(1) infinite;
+            box-shadow: 0 0 8px var(--cyan);
+        }
+        @keyframes caretBlink { 50% { opacity: 0; } }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .reveal { opacity: 1; transform: none; transition: none; }
+            .btn-primary { animation: none; }
+            .badge-live-dot { animation: none; }
+            .gradient-title { animation: none; }
+            .hero-console { animation: none; }
+        }
+
+        /* ===== Mobile refinements ===== */
+        @media (max-width: 600px) {
+            .container { padding: 0 16px; }
+            .hero { padding: 30px 0 18px; }
+            .hero-copy h1 { font-size: 1.5rem; letter-spacing: -0.5px; }
+            .hero-badge { font-size: 0.68rem; padding: 3px 11px; }
+            .hero-banner-box { margin-bottom: 18px; }
+            .btn { width: 100%; justify-content: center; padding: 10px 16px; }
+            .hero-actions { gap: 10px; }
+            .metrics-grid { gap: 10px; }
+            .metric-card { padding: 12px 14px; }
+            .metric-value { font-size: 1.1rem; }
+            .section { padding: 34px 0; }
+            .section-header { margin-bottom: 24px; }
+            .section-header h2 { font-size: 1.35rem; }
+            .flow-step, .feature-item { padding: 15px 16px; }
+            .step-number-badge { min-width: 30px; height: 30px; font-size: 0.85rem; }
+            .showcase-card { padding: 18px 16px; gap: 18px; }
+            .showcase-content h3 { font-size: 1.2rem; }
+            .catalog-container { padding: 16px 14px; }
+            .cat-tab { padding: 6px 11px; font-size: 0.76rem; }
+            .tool-card { padding: 11px 12px; }
+            .cta-box { padding: 30px 16px; }
+            .cta-box h2 { font-size: 1.45rem; }
+            .hc-body { font-size: 0.67rem; padding: 13px 13px 15px; line-height: 1.9; }
+            .hc-titlebar { padding: 8px 10px; }
+            .hc-title { font-size: 0.62rem; letter-spacing: 0.5px; }
+            .hc-stats b { font-size: 1rem; }
+            .hc-stats span { font-size: 0.56rem; }
+            .terminal-box { font-size: 0.74rem; overflow-x: auto; }
+            .back-top { width: 38px; height: 38px; bottom: 14px; right: 14px; }
+            .toast-msg { left: 14px; right: 14px; bottom: 64px; justify-content: center; }
+        }
+
+        @media (max-width: 380px) {
+            .hero-copy h1 { font-size: 1.35rem; }
+            .hc-body { font-size: 0.58rem; }
+            .hc-stats b { font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sprite de banderas SVG (selector de idiomas) -->
+    <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+        <defs>
+            <path id="uastar" d="M0,-1 L0.2245,-0.309 L0.951,-0.309 L0.3633,0.118 L0.588,0.809 L0,0.382 L-0.588,0.809 L-0.3633,0.118 L-0.951,-0.309 L-0.2245,-0.309 Z"/>
+            <symbol id="flag-es" viewBox="0 0 30 20">
+                <rect width="30" height="20" fill="#AA151B"/>
+                <rect y="5" width="30" height="10" fill="#F1BF00"/>
+            </symbol>
+            <symbol id="flag-us" viewBox="0 0 30 20">
+                <rect width="30" height="20" fill="#FFFFFF"/>
+                <rect y="0" width="30" height="2.86" fill="#B22234"/>
+                <rect y="5.71" width="30" height="2.86" fill="#B22234"/>
+                <rect y="11.43" width="30" height="2.86" fill="#B22234"/>
+                <rect y="17.14" width="30" height="2.86" fill="#B22234"/>
+                <rect width="13" height="10.8" fill="#3C3B6E"/>
+                <circle cx="2.6" cy="2.7" r="0.55" fill="#FFF"/><circle cx="6.5" cy="2.7" r="0.55" fill="#FFF"/><circle cx="10.4" cy="2.7" r="0.55" fill="#FFF"/>
+                <circle cx="4.5" cy="5.4" r="0.55" fill="#FFF"/><circle cx="8.4" cy="5.4" r="0.55" fill="#FFF"/>
+                <circle cx="2.6" cy="8.1" r="0.55" fill="#FFF"/><circle cx="6.5" cy="8.1" r="0.55" fill="#FFF"/><circle cx="10.4" cy="8.1" r="0.55" fill="#FFF"/>
+            </symbol>
+            <symbol id="flag-br" viewBox="0 0 30 20">
+                <rect width="30" height="20" fill="#009C3B"/>
+                <polygon points="15,2 27,10 15,18 3,10" fill="#FFDF00"/>
+                <circle cx="15" cy="10" r="4.2" fill="#002776"/>
+                <path d="M11.2,9 Q15,11.4 18.8,8.5" stroke="#FFFFFF" stroke-width="0.8" fill="none"/>
+            </symbol>
+            <symbol id="flag-ru" viewBox="0 0 30 20">
+                <rect width="30" height="6.67" fill="#FFFFFF"/>
+                <rect y="6.67" width="30" height="6.67" fill="#0039A6"/>
+                <rect y="13.33" width="30" height="6.67" fill="#D52B1E"/>
+            </symbol>
+            <symbol id="flag-cn" viewBox="0 0 30 20">
+                <rect width="30" height="20" fill="#DE2910"/>
+                <use href="#uastar" transform="translate(5,5) scale(3)" fill="#FFDE00"/>
+                <use href="#uastar" transform="translate(10,2) scale(1)" fill="#FFDE00"/>
+                <use href="#uastar" transform="translate(12,4) scale(1)" fill="#FFDE00"/>
+                <use href="#uastar" transform="translate(12,7) scale(1)" fill="#FFDE00"/>
+                <use href="#uastar" transform="translate(10,9) scale(1)" fill="#FFDE00"/>
+            </symbol>
+            <symbol id="flag-sa" viewBox="0 0 30 20">
+                <rect width="30" height="20" fill="#006C35"/>
+                <rect x="6" y="6" width="18" height="1.7" rx="0.85" fill="#FFFFFF"/>
+                <rect x="8" y="11.5" width="14" height="1.3" rx="0.65" fill="#FFFFFF"/>
+            </symbol>
+            <symbol id="flag-fr" viewBox="0 0 30 20">
+                <rect width="10" height="20" fill="#0055A4"/>
+                <rect x="10" width="10" height="20" fill="#FFFFFF"/>
+                <rect x="20" width="10" height="20" fill="#EF4135"/>
+            </symbol>
+            <symbol id="flag-in" viewBox="0 0 30 20">
+                <rect width="30" height="6.67" fill="#FF9933"/>
+                <rect y="6.67" width="30" height="6.67" fill="#FFFFFF"/>
+                <rect y="13.33" width="30" height="6.67" fill="#138808"/>
+                <circle cx="15" cy="10" r="2.1" fill="none" stroke="#000080" stroke-width="0.5"/>
+                <circle cx="15" cy="10" r="0.45" fill="#000080"/>
+            </symbol>
+        </defs>
+    </svg>
+
+    <!-- Header Navigation -->
+    <header class="header">
+        <div class="container nav-inner">
+            <a href="https://uam.lol/mcp" class="brand">
+                <div class="brand-icon-box">
+                    <img src="icono-512.jpg?v=2" alt="LINX MCP LECTOR" decoding="async">
+                </div>
+                <div class="brand-text">LINX <span>MCP LECTOR</span></div>
+            </a>
+
+            <nav class="nav-menu" id="navMenu">
+                <a href="#instalacion" onclick="closeNavMenu()">Instalación</a>
+                <a href="#capacidades" onclick="closeNavMenu()">Capacidades</a>
+                <a href="#autoupdate" onclick="closeNavMenu()">Auto-Update</a>
+                <a href="#tools" onclick="closeNavMenu()">Tools MCP</a>
+                <a href="docs.html" onclick="closeNavMenu()">Documentación</a>
+                <a href="blog.php" onclick="closeNavMenu()">Blog</a>
+                
+                <div class="nav-icon-links">
+                    <!-- Custom Lang Selector (banderas SVG) -->
+                    <div class="lang-dd" id="langDd">
+                        <button type="button" class="lang-btn" id="langBtn" aria-haspopup="listbox" aria-expanded="false" onclick="toggleLangMenu(event)">
+                            <svg class="flg" id="langBtnFlag" aria-hidden="true"><use href="#flag-es"/></svg>
+                            <span id="langBtnCode">ES</span>
+                            <i class="fa-solid fa-chevron-down lg-chev" aria-hidden="true"></i>
+                        </button>
+                        <div class="lang-menu" id="langMenu" role="listbox" aria-label="Seleccionar idioma">
+                            <button type="button" class="lang-opt selected" role="option" data-lang="es" onclick="pickLanguage('es', this)"><svg class="flg" aria-hidden="true"><use href="#flag-es"/></svg><span>Español</span></button>
+                            <button type="button" class="lang-opt" role="option" data-lang="en" onclick="pickLanguage('en', this)"><svg class="flg" aria-hidden="true"><use href="#flag-us"/></svg><span>English</span></button>
+                            <button type="button" class="lang-opt" role="option" data-lang="pt" onclick="pickLanguage('pt', this)"><svg class="flg" aria-hidden="true"><use href="#flag-br"/></svg><span>Português</span></button>
+                            <button type="button" class="lang-opt" role="option" data-lang="ru" onclick="pickLanguage('ru', this)"><svg class="flg" aria-hidden="true"><use href="#flag-ru"/></svg><span>Русский</span></button>
+                            <button type="button" class="lang-opt" role="option" data-lang="zh-CN" onclick="pickLanguage('zh-CN', this)"><svg class="flg" aria-hidden="true"><use href="#flag-cn"/></svg><span>中文</span></button>
+                            <button type="button" class="lang-opt" role="option" data-lang="ar" onclick="pickLanguage('ar', this)"><svg class="flg" aria-hidden="true"><use href="#flag-sa"/></svg><span>العربية</span></button>
+                            <button type="button" class="lang-opt" role="option" data-lang="fr" onclick="pickLanguage('fr', this)"><svg class="flg" aria-hidden="true"><use href="#flag-fr"/></svg><span>Français</span></button>
+                            <button type="button" class="lang-opt" role="option" data-lang="hi" onclick="pickLanguage('hi', this)"><svg class="flg" aria-hidden="true"><use href="#flag-in"/></svg><span>हिन्दी</span></button>
+                        </div>
+                    </div>
+                    
+                    <div id="google_translate_element" style="display:none;"></div>
+
+                    <!-- Telegram Icon Only -->
+                    <a href="https://uam.lol/j" target="_blank" rel="noopener noreferrer" class="nav-icon-btn" title="Telegram (uam.lol/j)" aria-label="Telegram">
+                        <svg class="icon" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                    </a>
+
+                    <!-- GitHub Icon Only -->
+                    <a href="https://github.com/xxnonxxp11/LINX_MCP_LECTOR" target="_blank" rel="noopener noreferrer" class="nav-icon-btn" title="GitHub Repositorio" aria-label="GitHub">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+                    </a>
+                </div>
+            </nav>
+
+            <!-- Hamburger Button (3 lines) -->
+            <button class="menu-toggle" id="menuToggle" aria-label="Menú" aria-expanded="false" onclick="toggleNavMenu()">
+                <svg class="icon" viewBox="0 0 24 24">
+                    <line x1="4" y1="6" x2="20" y2="6"/>
+                    <line x1="4" y1="12" x2="20" y2="12"/>
+                    <line x1="4" y1="18" x2="20" y2="18"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-grid">
+            <div class="hero-copy">
+            <div class="hero-badge">
+                <span class="badge-live-dot"></span>
+                <span>OPEN SOURCE RELEASE & COMMUNITY TOOL</span>
+            </div>
+
+            <h1>
+                Inspección y Control de Memoria <br>
+                <span class="gradient-title">Con Asistencia de Inteligencia Artificial</span>
+            </h1>
+
+            <!-- PUNCHY VALUE PROPOSITION BANNER -->
+            <div class="hero-banner-box glow-panel" style="position: relative; overflow: hidden; background: transparent; border: 1px solid var(--border-subtle);">
+                <p class="hero-desc" style="position: relative; z-index: 1; margin: 0; padding: 20px 22px; font-size: 1.02rem; font-weight: 500; text-align: left;">
+                    Con esta herramienta podrás <strong>leer la memoria de cualquier aplicación directamente</strong>. La Inteligencia Artificial podrá inspeccionar structs, calibrar offsets y editar variables <strong>en tiempo real</strong> de forma totalmente externa y sin inyección de librerías.
+                </p>
+            </div>
+
+            <div class="hero-actions">
+                <button type="button" class="btn btn-download" onclick="openDownloadModal()">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M12 3v12"/><polyline points="6 11 12 17 18 11"/><line x1="5" y1="21" x2="19" y2="21"/></svg>
+                    <span>Descargar</span>
+                </button>
+                <a href="#instalacion" class="btn btn-primary">
+                    <svg class="icon" viewBox="0 0 24 24"><polyline points="7 13 12 18 17 13"/><line x1="12" y1="6" x2="12" y2="18"/></svg>
+                    <span>Guía de Instalación Rápida</span>
+                </a>
+                <a href="https://github.com/xxnonxxp11/LINX_MCP_LECTOR" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+                    <span>GitHub Repo</span>
+                </a>
+                <a href="docs.html" class="btn btn-secondary">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                    <span>Documentación</span>
+                </a>
+                </div>
+
+                <!-- Live Console Panel -->
+                <div class="hero-console glow-panel">
+                    <div class="hc-titlebar">
+                        <div class="terminal-dots">
+                            <span class="tdot tdot-red"></span>
+                            <span class="tdot tdot-yellow"></span>
+                            <span class="tdot tdot-green"></span>
+                        </div>
+                        <span class="hc-title">LINX // LIVE MEMORY BRIDGE</span>
+                        <span class="hc-live"><span class="badge-live-dot" style="background: var(--emerald); box-shadow: 0 0 8px var(--emerald);"></span>LIVE</span>
+                    </div>
+                    <div class="hc-body scanlines">
+                        <div class="hc-row"><span class="hc-k">[ATTACH]</span> com.proximabeta.mf.liteuamo <span class="hc-ok">PID 14250</span></div>
+                        <div class="hc-row"><span class="hc-k">[ROOTS]</span> GWorld <span class="hc-cy">0x7d1a3bc000</span> · FName <span class="hc-cy">0x7d1a40e</span></div>
+                        <div class="hc-row"><span class="hc-k">[ACTORS]</span> <span class="hc-cy">214</span> ents · <span class="hc-or">38 loot</span> · <span class="hc-gr">12 pl</span></div>
+                        <div class="hc-row"><span class="hc-k">[BONES]</span> mesh <span class="hc-cy">+0x370</span> · array <span class="hc-cy">+0x5C0</span></div>
+                        <div class="hc-row"><span class="hc-k">[ESP]</span> box <span class="hc-gr">ON</span> · skel <span class="hc-gr">ON</span> · radar <span class="hc-gr">ON</span></div>
+                        <div class="hc-row"><span class="hc-k">[AI-MCP]</span> "inspect actor" → <span class="hc-gr">ok 1.2s</span></div>
+                        <div class="hc-row"><span class="hc-k">[HOT-RELOAD]</span> v2.sh in <span class="hc-or">380ms</span> <span class="hc-gr">✓ live</span></div>
+                        <div class="hc-stats">
+                            <div><b>120</b><span>FPS HUD</span></div>
+                            <div><b>8ms</b><span>PING ADB</span></div>
+                            <div><b>0</b><span>INJECTIONS</span></div>
+                        </div>
+                        <span class="term-caret" aria-hidden="true"></span>
+                    </div>
+                </div>
+                </div>
+            </div>
+
+            <!-- Metrics -->
+            <div class="metrics-grid">
+                <div class="metric-card accent-emerald">
+                    <div class="metric-icon-wrap">
+                        <svg class="icon-lg" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    </div>
+                    <div class="metric-value">Zero Injection</div>
+                    <div class="metric-label">Lectura pura por /proc/pid/mem y syscalls ARM64</div>
+                </div>
+
+                <div class="metric-card accent-blue">
+                    <div class="metric-icon-wrap">
+                        <svg class="icon-lg" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    </div>
+                    <div class="metric-value">Acceso Programático</div>
+                    <div class="metric-label">Interfaz JSON-RPC estandarizada para cualquier LLM</div>
+                </div>
+
+                <div class="metric-card accent-amber">
+                    <div class="metric-icon-wrap">
+                        <svg class="icon-lg" viewBox="0 0 24 24"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                    </div>
+                    <div class="metric-value">Hot-Reload del Binario</div>
+                    <div class="metric-label">Auto-actualiza el servidor en Android en < 400ms</div>
+                </div>
+
+                <div class="metric-card accent-purple">
+                    <div class="metric-icon-wrap">
+                        <svg class="icon-lg" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg>
+                    </div>
+                    <div class="metric-value">MCP Ready</div>
+                    <div class="metric-label">Integración nativa con Claude, Gemini y herramientas MCP</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Compatibility Banner -->
+    <section class="compatibility-banner" style="padding: 1.5rem 0; background: var(--bg-surface); border-bottom: 1px solid var(--border-subtle);">
+        <div class="container">
+            <div class="glow-panel emerald" style="background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: var(--radius-md); padding: 1.5rem; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; transition: all 0.3s ease; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);" onmouseover="this.style.boxShadow='0 8px 32px rgba(16, 185, 129, 0.15)'; this.style.borderColor='rgba(16, 185, 129, 0.45)';" onmouseout="this.style.boxShadow='0 8px 32px rgba(0, 0, 0, 0.3)'; this.style.borderColor='rgba(16, 185, 129, 0.25)';">
+                <img src="ayb-100.png" alt="Arena Breakout Lite" loading="lazy" decoding="async" style="width: 64px; height: 64px; border-radius: 12px; object-fit: cover; box-shadow: 0 0 20px rgba(16,185,129,0.4); border: 1px solid #34d399; animation: pulseImage 3s infinite;">
+                <style>
+                    @keyframes pulseImage {
+                        0% { box-shadow: 0 0 15px rgba(16, 185, 129, 0.2); transform: scale(1); }
+                        50% { box-shadow: 0 0 30px rgba(16, 185, 129, 0.6); transform: scale(1.05); }
+                        100% { box-shadow: 0 0 15px rgba(16, 185, 129, 0.2); transform: scale(1); }
+                    }
+        /* Lista de pasos visual (no-terminal) */
+        .step-list { display: flex; flex-direction: column; gap: 8px; }
+        .step-list .sli {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 11px 14px;
+        }
+        .step-list .sli > span:last-child { flex: 1; }
+        .step-list .sli code {
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            background: rgba(255, 255, 255, 0.06);
+            padding: 1px 6px;
+            border-radius: 4px;
+        }
+        .step-list .sli-num {
+            width: 22px;
+            height: 22px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            font-weight: 700;
+            background: var(--ac-soft, rgba(255, 255, 255, 0.08));
+            color: var(--ac, #e5e7eb);
+            border: 1px solid var(--ac-border, rgba(255, 255, 255, 0.25));
+        }
+
+        /* Clientes IA compatibles */
+        .ai-clients-label {
+            margin: 14px 0 8px;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--ac, #a855f7);
+        }
+        .ai-links {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 10px;
+        }
+        .ai-link {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            background: rgba(168, 85, 247, 0.05);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            border-radius: var(--radius-sm);
+            padding: 14px 8px 11px;
+            text-decoration: none;
+            transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+        }
+        .ai-link:hover {
+            transform: translateY(-3px);
+            border-color: rgba(168, 85, 247, 0.75);
+            background: rgba(168, 85, 247, 0.12);
+            box-shadow: 0 8px 24px rgba(168, 85, 247, 0.22);
+        }
+        .ai-link img { width: 34px; height: 34px; object-fit: contain; border-radius: 8px; }
+        .ai-name { font-weight: 600; font-size: 0.88rem; color: #fff; }
+        .ai-tag { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.4px; color: rgba(255, 255, 255, 0.45); }
+    </style>
+                <div style="flex: 1; min-width: 250px;">
+                    <h3 style="color: #34d399; margin-bottom: 6px; font-size: 1.25rem; display: flex; align-items: center; gap: 8px;">
+                        <svg class="icon" viewBox="0 0 24 24" style="stroke: #34d399;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        Optimizado para Arena Breakout Lite
+                    </h3>
+                    <p style="color: var(--text-secondary); margin: 0; font-size: 0.95rem; line-height: 1.6;">
+                        El lector MCP viene pre-configurado para <strong>Arena Breakout Lite</strong>. Si intentas utilizarlo en otros juegos, ten en cuenta que deberás configurar o mejorar varias cosas, y a muchas de las funciones les podrían faltar detalles para funcionar correctamente en otros motores.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Installation Pipeline Steps -->
+    <section class="section section-alt tint-emerald accent-emerald" id="instalacion">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">
+                    <svg class="icon" viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                    FLUJO PASO A PASO
+                </span>
+                <h2>Guía de Conexión e Instalación</h2>
+                <p>El orden exacto para vincular tu dispositivo Android, levantar el túnel de comunicación y habilitar el control por IA.</p>
+            </div>
+
+            <div class="pipeline-flow">
+                <!-- STEP 01: Connect USB/ADB -->
+                <div class="flow-step accent-blue">
+                    <div class="flow-step-header">
+                        <div class="step-number-badge">01</div>
+                        <div class="step-title-box">
+                            <h3>
+                                <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+                                Conectar el Celular a la PC vía Cable USB
+                            </h3>
+                            <p>Conecta tu teléfono Android a la PC mediante cable USB con la <strong>Depuración USB activada</strong> (en Opciones de desarrollador).</p>
+                        </div>
+                    </div>
+                    <div class="step-list">
+                        <div class="sli"><span class="sli-num">✓</span><span>Cable USB conectado entre el celular y la computadora</span></div>
+                        <div class="sli"><span class="sli-num">✓</span><span>Depuración USB habilitada en el móvil (Opciones de desarrollador)</span></div>
+                        <div class="sli"><span class="sli-num">✓</span><span>ADB detectará tu dispositivo automáticamente, sin configuraciones complejas</span></div>
+                    </div>
+                </div>
+
+                <!-- STEP 02: MT Manager & 777 Root Execution -->
+                <div class="flow-step accent-emerald">
+                    <div class="flow-step-header">
+                        <div class="step-number-badge">02</div>
+                        <div class="step-title-box">
+                            <h3>
+                                <svg class="icon" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                                MT Manager: Permiso 777 y Ejecutar (Root)
+                            </h3>
+                            <p>Copia el binario compilado <code>mem_server.sh</code> a la memoria del móvil y dale permisos completos en MT Manager.</p>
+                        </div>
+                    </div>
+                    <div class="step-list">
+                        <div class="sli"><span class="sli-num">1</span><span>Copia <code>mem_server.sh</code> en la ruta <code>/data/local/tmp/</code></span></div>
+                        <div class="sli"><span class="sli-num">2</span><span>En MT Manager: mantén presionado sobre <code>mem_server.sh</code> ➔ Propiedades ➔ Permisos ➔ marca <strong>777</strong> (rwxrwxrwx)</span></div>
+                        <div class="sli"><span class="sli-num">3</span><span>Toca sobre <code>mem_server.sh</code> y pulsa <strong>"Ejecutar"</strong>, concediendo permisos Root</span></div>
+                        <div class="sli"><span class="sli-num">4</span><span>El daemon quedará activo en segundo plano y abrirá el socket <code>@memsvc</code></span></div>
+                    </div>
+                </div>
+
+                <!-- STEP 03: 1-Click start_client.bat -->
+                <div class="flow-step accent-amber">
+                    <div class="flow-step-header">
+                        <div class="step-number-badge">03</div>
+                        <div class="step-title-box">
+                            <h3>
+                                <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                                Doble Clic a start_client.bat (Sin Comandos CMD)
+                            </h3>
+                            <p>No necesitas abrir la consola ni escribir comandos. Solo haz doble clic en <code>start_client.bat</code>.</p>
+                        </div>
+                    </div>
+                    <div class="step-list">
+                        <div class="sli"><span class="sli-num">1</span><span>Entra a la carpeta <code>pc_client</code> y haz doble clic sobre <code>start_client.bat</code></span></div>
+                        <div class="sli"><span class="sli-num">2</span><span>El archivo <code>.bat</code> conecta ADB, crea el túnel stealth y abre la Web UI automáticamente</span></div>
+                        <div class="sli"><span class="sli-num">3</span><span>Se abrirá de inmediato tu navegador en <code>http://localhost:3000</code> (13 pestañas de control)</span></div>
+                    </div>
+                </div>
+
+                <!-- STEP 04: AI MCP Server -->
+                <div class="flow-step accent-purple">
+                    <div class="flow-step-header">
+                        <div class="step-number-badge">04</div>
+                        <div class="step-title-box">
+                            <h3>
+                                <svg class="icon" viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                                Vincular tu Inteligencia Artificial (MCP Server)
+                            </h3>
+                            <p>Pega esta configuración en tu archivo <code>mcp_config.json</code> para que <strong>Antigravity IDE, Claude Desktop o Gemini</strong> tomen el control de la memoria.</p>
+                        </div>
+                    </div>
+                    <div class="terminal-box">
+                        <div class="terminal-top-bar">
+                            <div class="terminal-dots">
+                                <span class="tdot tdot-red"></span>
+                                <span class="tdot tdot-yellow"></span>
+                                <span class="tdot tdot-green"></span>
+                            </div>
+                            <span class="terminal-title">mcp_config.json</span>
+                            <button class="copy-trigger" onclick="copyTerminal('cmd-step3')">
+                                <svg class="icon" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                <span>Copiar</span>
+                            </button>
+                        </div>
+                        <code id="cmd-step3">{
+  "mcpServers": {
+    "linx-memory": {
+      "command": "node",
+      "args": [
+        "C:\\Users\\Usuario\\Documents\\C\\AB\\LINX_MCP_LECTOR\\pc_client\\server\\mcp_server.js"
+      ]
+    }
+  }
+}</code>
+                    </div>
+                    <p class="ai-clients-label">Clientes compatibles:</p>
+                    <div class="ai-links">
+                        <a class="ai-link" href="https://antigravity.google" target="_blank" rel="noopener">
+                            <img src="img/ai-antigravity.png" alt="Antigravity" loading="lazy">
+                            <span class="ai-name">Antigravity</span>
+                            <span class="ai-tag">Limitada · Gratis</span>
+                        </a>
+                        <a class="ai-link" href="https://opencode.ai" target="_blank" rel="noopener">
+                            <img src="img/ai-opencode.png" alt="OpenCode" loading="lazy">
+                            <span class="ai-name">OpenCode</span>
+                            <span class="ai-tag">Gratis · Límite extenso</span>
+                        </a>
+                        <a class="ai-link" href="https://claude.com/product/claude-code" target="_blank" rel="noopener">
+                            <img src="img/ai-claudecode.webp" alt="Claude Code" loading="lazy">
+                            <span class="ai-name">Claude Code</span>
+                            <span class="ai-tag">De pago</span>
+                        </a>
+                        <a class="ai-link" href="https://yuga-hashimoto.github.io/and-code/" target="_blank" rel="noopener">
+                            <img src="img/ai-andcode.png" alt="AndCode" loading="lazy">
+                            <span class="ai-name">AndCode</span>
+                            <span class="ai-tag">Móvil · Variable</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Key Capabilities Matrix -->
+    <section class="section tint-blue accent-blue" id="capacidades">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">
+                    <svg class="icon" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    ARQUITECTURA DE VANGUARDIA
+                </span>
+                <h2>Capacidades del Ecosistema LINX</h2>
+                <p>Diseñado para ofrecer introspección profunda en procesos y automatización basada en lenguaje natural.</p>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-item accent-emerald">
+                    <div class="feat-icon-box">
+                        <svg class="icon-lg" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    </div>
+                    <h3>Evasión Stealth Total</h3>
+                    <p>No inyecta archivos <code>.so</code> ni manipula el código del ejecutable. La memoria es leída por llamadas del kernel directas desde un proceso externo independiente.</p>
+                </div>
+
+                <div class="feature-item accent-blue">
+                    <div class="feat-icon-box">
+                        <svg class="icon-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                    </div>
+                    <h3>Socket Unix Abstract (@memsvc)</h3>
+                    <p>Comunicación de baja latencia mediante sockets abstractos, invisibles para los detectores de puertos TCP tradicionales en <code>/proc/net</code>.</p>
+                </div>
+
+                <div class="feature-item accent-cyan">
+                    <div class="feat-icon-box">
+                        <svg class="icon-lg" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                    </div>
+                    <h3>Pipeline MCP Completo</h3>
+                    <p>Exporta toda la estructura de memoria a un formato JSON estructurado, ideal para que los LLMs analicen objetos, punteros y valores de variables.</p>
+                </div>
+
+                <div class="feature-item accent-purple">
+                    <div class="feat-icon-box">
+                        <!-- Claude / Antigravity AI Spark Star Icon -->
+                        <svg class="icon-lg" viewBox="0 0 24 24">
+                            <path d="M12 2L14.4 8.6L21 11L14.4 13.4L12 20L9.6 13.4L3 11L9.6 8.6L12 2Z" fill="rgba(168, 85, 247, 0.25)" stroke-width="2" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <h3>Copiloto de IA vía MCP</h3>
+                    <p>Modelos líderes como Claude, Gemini o Antigravity inspeccionan la memoria, resuelven clases complejas y ajustan configuraciones en tiempo real mediante comandos naturales.</p>
+                </div>
+
+                <div class="feature-item accent-amber">
+                    <div class="feat-icon-box">
+                        <svg class="icon-lg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                    </div>
+                    <h3>Dump & Fixer de Memoria</h3>
+                    <p>Vuelca librerías <code>.so</code> directamente desde la RAM, reconstruye tablas de secciones corruptas y prepara el binario para análisis en herramientas como IDA Pro.</p>
+                </div>
+
+                <div class="feature-item accent-rose">
+                    <div class="feat-icon-box">
+                        <svg class="icon-lg" viewBox="0 0 24 24"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                    </div>
+                    <h3>Modificación en Tiempo Real</h3>
+                    <p>Permite la modificación dinámica de valores y variables de cualquier offset sin necesidad de recompilación ni reinicios de proceso.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- EPIC SHOWCASE: ZERO-DOWNTIME AUTO-UPDATER & HOT-RELOAD -->
+    <section class="section section-alt tint-amber accent-amber" id="autoupdate">
+        <div class="container">
+            <div class="showcase-card accent-amber">
+                <div class="showcase-content">
+                    <div class="showcase-badge">
+                        <svg class="icon" style="width: 14px; height: 14px; stroke: #d8b4fe !important;" viewBox="0 0 24 24"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                        <span>TECNOLOGÍA EXCLUSIVA</span>
+                    </div>
+                    
+                    <div class="cta-box glow-panel fire" style="position: relative; overflow: hidden; background: transparent; margin-top: 15px; border: 1px solid var(--border-subtle);">
+                        <div class="cta-content" style="position: relative; z-index: 1; padding: 30px;">
+                            <h3 style="margin-top: 0;">Motor de Auto-Actualización del Servidor (Hot-Reloading)</h3>
+                            <p>
+                                ¿Modificaste tu código C++ o cambiaste offsets? <strong>No necesitas cerrar la aplicación, salir de la sesión ni reiniciar el teléfono</strong>. El módulo <code>auto_updater.cpp</code> realiza un reemplazo atómico del binario en tiempo real sin desconectar al cliente.
+                            </p>
+                            <ul class="showcase-list">
+                                <li><strong>Traspaso Atómico de Socket</strong>: Transfiere el socket Unix <code>@memsvc</code> al nuevo proceso sin desconectar al cliente PC ni a la IA.</li>
+                                <li><strong>Tiempo de Transición</strong>: Menos de <strong>400 milisegundos</strong> manteniendo la conexión intacta.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="showcase-terminal scanlines">
+                    <div class="showcase-terminal-head">
+                        <span style="color: #f59e0b; font-weight: 800;">⚡ AUTO_UPDATER DAEMON LOGS</span>
+                        <span style="color: var(--emerald); font-size: 0.75rem;">● LIVE HOT-RELOAD</span>
+                    </div>
+                    <div style="line-height: 1.8;">
+                        <span style="color: #f59e0b;">[00:48:12] [UPDATE]</span> Incoming update payload: mem_server_v2.sh<br>
+                        <span style="color: #f59e0b;">[00:48:12] [UPDATE]</span> Testing candidate binary in subprocess (fork)...<br>
+                        <span style="color: #10b981;">[00:48:12] [UPDATE]</span> Candidate binary validated OK (exit code 0)<br>
+                        <span style="color: #f59e0b;">[00:48:13] [UPDATE]</span> Atomic swap /data/local/tmp/mem_server.sh...<br>
+                        <span style="color: #a855f7;">[00:48:13] [UPDATE]</span> Transferring @memsvc abstract socket...<br>
+                        <span style="color: #00f0ff; font-weight: 700;">[00:48:13] [UPDATE] [+] HOT-RELOAD SUCCESSFUL (380ms)!</span><br>
+                        <span style="color: #38bdf8;">[00:48:13] [SYS] Game PID: 14250 remains attached & running.</span>
+                        <span class="term-caret" aria-hidden="true"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MCP Tools Interactive Explorer -->
+    <section class="section section-alt tint-purple accent-purple" id="tools">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">
+                    <svg class="icon" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="18" x2="8" y2="22"/><line x1="16" y1="18" x2="16" y2="22"/><line x1="2" y1="8" x2="6" y2="8"/><line x1="2" y1="16" x2="6" y2="16"/><line x1="18" y1="8" x2="22" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>
+                    MODEL CONTEXT PROTOCOL
+                </span>
+                <h2>Catálogo de Herramientas para IA</h2>
+                <p>Las funciones que la Inteligencia Artificial ejecuta para diagnosticar e interactuar con el juego.</p>
+            </div>
+
+            <div class="catalog-container">
+                <div class="catalog-tabs">
+                    <button class="cat-tab active" onclick="filterTools('ue4', this)">
+                        <svg class="icon" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                        <span>Motor UE4 & Partida</span>
+                    </button>
+                    <button class="cat-tab" onclick="filterTools('memory', this)">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                        <span>Memoria & Parches</span>
+                    </button>
+                    <button class="cat-tab" onclick="filterTools('process', this)">
+                        <svg class="icon" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                        <span>Estado & Procesos</span>
+                    </button>
+                    <button class="cat-tab" onclick="filterTools('files', this)">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                        <span>Archivos & Storage</span>
+                    </button>
+                </div>
+
+                <div class="tools-grid" id="toolsGrid">
+                    <!-- Dynamic Tool Items -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action -->
+    <section class="section">
+        <div class="container">
+            <div class="cta-box glow-panel magenta">
+                <h2>¿Listo para Explorar el Proyecto?</h2>
+                <p>Clona el repositorio libre en GitHub, pruébalo en tu dispositivo Android con Root y comparte tus mejoras con la comunidad.</p>
+                <div class="hero-actions" style="margin-bottom: 0;">
+                    <a href="https://github.com/xxnonxxp11/LINX_MCP_LECTOR" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+                        <span>GitHub</span>
+                    </a>
+                    <a href="docs.html" class="btn btn-secondary">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                        <span>Documentación</span>
+                    </a>
+                    <a href="https://uam.lol/j" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" title="Telegram">
+                        <svg class="icon" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                        <span>Telegram</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div class="footer-brand">
+                <img src="icono-512.jpg?v=2" alt="LINX MCP LECTOR" loading="lazy" decoding="async">
+                <span>LINX_MCP_LECTOR • Open Source Project</span>
+            </div>
+            <div class="footer-links">
+                <a href="https://uam.lol/j" target="_blank" rel="noopener noreferrer">Telegram</a>
+                <span style="color: rgba(255,255,255,0.2);">•</span>
+                <a href="docs.html">Docs</a>
+                <span style="color: rgba(255,255,255,0.2);">•</span>
+                <a href="https://github.com/xxnonxxp11/LINX_MCP_LECTOR" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <span style="color: rgba(255,255,255,0.2);">•</span>
+                <a href="https://uam.lol" target="_blank" rel="noopener noreferrer">uam.lol</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back To Top -->
+    <button id="backTop" class="back-top" aria-label="Volver arriba" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+        <svg class="icon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+    </button>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast-msg">
+        <svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        <span>¡Comando copiado al portapapeles!</span>
+    </div>
+
+    <!-- Script -->
+    <!-- Modal de Descarga -->
+    <div class="dl-overlay" id="dlOverlay" aria-hidden="true">
+        <div class="dl-modal" role="dialog" aria-modal="true" aria-labelledby="dlTitle">
+            <button type="button" class="dl-close" onclick="closeDownloadModal()" aria-label="Cerrar ventana">&times;</button>
+            <div class="dl-head">
+                <span class="section-tag">// DESCARGA DIRECTA</span>
+                <h3 id="dlTitle">Obtener LINX MCP LECTOR</h3>
+                <p>Elige un mirror para bajar el paquete completo (servidor Android + cliente PC + docs).</p>
+            </div>
+            <div class="dl-list" id="dlList">
+                <a class="dl-item" href="https://www.upload.ee/files/19671650/LINX_MCP_LECTOR.7z.html" target="_blank" rel="noopener noreferrer">
+                    <span class="dl-ico"><img src="upload.ee.png" alt="Upload.ee" loading="lazy"></span>
+                    <span class="dl-info">
+                        <strong>LINX_MCP_LECTOR.7z</strong>
+                        <span>Upload.ee &middot; Mirror principal</span>
+                    </span>
+                    <span class="dl-go">DESCARGAR &rarr;</span>
+                </a>
+                <a class="dl-item" href="https://bedrive.ru/ab21" target="_blank" rel="noopener noreferrer">
+                    <span class="dl-ico"><img src="https://bedrive.ru/core/cache/themes/flow/logo.png" alt="BeDrive" loading="lazy"></span>
+                    <span class="dl-info">
+                        <strong>LINX_MCP_LECTOR.7z</strong>
+                        <span>BeDrive &middot; Mirror alternativo</span>
+                    </span>
+                    <span class="dl-go">DESCARGAR &rarr;</span>
+                </a>
+                <a class="dl-item" href="https://www.mediafire.com/file/x4c1jyjo0lfv3i9/LINX_MCP_LECTOR.7z/file" target="_blank" rel="noopener noreferrer">
+                    <span class="dl-ico"><img src="mediafire.png" alt="MediaFire" loading="lazy"></span>
+                    <span class="dl-info">
+                        <strong>LINX_MCP_LECTOR.7z</strong>
+                        <span>MediaFire &middot; Mirror alternativo</span>
+                    </span>
+                    <span class="dl-go">DESCARGAR &rarr;</span>
+                </a>
+                <!-- Próximos mirrors: duplica un .dl-item y cambia href + etiqueta -->
+            </div>
+            <p class="dl-note">¿Algún mirror caído? Avísanos en el <a href="https://uam.lol/j" target="_blank" rel="noopener noreferrer">Telegram</a>.</p>
+        </div>
+    </div>
+
+    <!-- Google Translate Script -->
+    <script type="text/javascript">
+        function checkAutoTranslate() {
+            const userLang = (navigator.language || navigator.userLanguage).split('-')[0];
+            const disableAuto = localStorage.getItem('disable_autotranslate');
+            const cookieMatch = document.cookie.match(/googtrans=\/es\/([a-zA-Z-]+)/);
+            
+            // Auto-translate only if no cookie, no opt-out, and once per session
+            // (evita la doble carga del documento que penaliza LCP/TBT).
+            if (!cookieMatch && userLang !== 'es' && disableAuto !== 'true' && !sessionStorage.getItem('gt_auto_done')) {
+                sessionStorage.setItem('gt_auto_done', 'true');
+                const supported = ['en','pt','ru','zh-CN','ar','fr','hi'];
+                const target = supported.includes(userLang) ? userLang : 'en';
+                document.cookie = `googtrans=/es/${target}; path=/`;
+                location.reload();
+                return;
+            }
+
+            // Sync custom dropdown with current language
+            const current = (cookieMatch && cookieMatch[1] && ['en','pt','ru','zh-CN','ar','fr','hi'].includes(cookieMatch[1])) ? cookieMatch[1] : 'es';
+            setLangUI(current);
+        }
+
+        const LANG_FLAGS = { es: 'es', en: 'us', pt: 'br', ru: 'ru', 'zh-CN': 'cn', ar: 'sa', fr: 'fr', hi: 'in' };
+        const LANG_CODES = { es: 'ES', en: 'EN', pt: 'PT', ru: 'RU', 'zh-CN': 'ZH', ar: 'AR', fr: 'FR', hi: 'HI' };
+
+        function setLangUI(lang) {
+            const codeEl = document.getElementById('langBtnCode');
+            const flagUse = document.querySelector('#langBtnFlag use');
+            if (codeEl) codeEl.textContent = LANG_CODES[lang] || 'ES';
+            if (flagUse) flagUse.setAttribute('href', '#flag-' + (LANG_FLAGS[lang] || 'es'));
+            document.querySelectorAll('.lang-opt').forEach(o => o.classList.toggle('selected', o.dataset.lang === lang));
+        }
+
+        function toggleLangMenu(e) {
+            e.stopPropagation();
+            const dd = document.getElementById('langDd');
+            const btn = document.getElementById('langBtn');
+            const isOpen = dd.classList.toggle('open');
+            btn.setAttribute('aria-expanded', String(isOpen));
+        }
+
+        function closeLangMenu() {
+            const dd = document.getElementById('langDd');
+            const btn = document.getElementById('langBtn');
+            if (dd) dd.classList.remove('open');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+        }
+
+        function pickLanguage(lang, el) {
+            setLangUI(lang);
+            closeLangMenu();
+            changeLanguage(lang);
+        }
+
+        document.addEventListener('click', (e) => {
+            const dd = document.getElementById('langDd');
+            if (dd && dd.classList.contains('open') && !dd.contains(e.target)) closeLangMenu();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') { closeLangMenu(); closeDownloadModal(); }
+        });
+
+        function openDownloadModal() {
+            const ov = document.getElementById('dlOverlay');
+            ov.classList.add('open');
+            ov.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeDownloadModal() {
+            const ov = document.getElementById('dlOverlay');
+            ov.classList.remove('open');
+            ov.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        }
+
+        document.getElementById('dlOverlay').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) closeDownloadModal();
+        });
+
+        function changeLanguage(lang) {
+            if (lang === 'es') {
+                localStorage.setItem('disable_autotranslate', 'true');
+                document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+                document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=.' + location.hostname + '; path=/;';
+            } else {
+                localStorage.removeItem('disable_autotranslate');
+                document.cookie = `googtrans=/es/${lang}; path=/`;
+            }
+            location.reload();
+        }
+        
+        checkAutoTranslate();
+
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({pageLanguage: 'es', autoDisplay: false}, 'google_translate_element');
+        }
+
+        // Carga diferida de Google Translate SOLO si hay cookie de traducción
+        // (visitante que ya tradujo antes). Para visitantes en español no se
+        // carga nunca: ahorra ~95KB de JS y elimina sus tareas largas (TBT).
+        function loadTranslateScript() {
+            if (document.getElementById('gtScript')) return;
+            var s = document.createElement('script');
+            s.id = 'gtScript';
+            s.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+            document.body.appendChild(s);
+        }
+        if (/googtrans=/.test(document.cookie)) {
+            if ('requestIdleCallback' in window) {
+                requestIdleCallback(loadTranslateScript, { timeout: 4000 });
+            } else {
+                setTimeout(loadTranslateScript, 2500);
+            }
+        }
+    </script>
+
+    <script>
+        function toggleNavMenu() {
+            const menu = document.getElementById('navMenu');
+            if (menu) {
+                menu.classList.toggle('open');
+                const t = document.getElementById('menuToggle');
+                if (t) t.setAttribute('aria-expanded', String(menu.classList.contains('open')));
+            }
+        }
+
+        function closeNavMenu() {
+            const menu = document.getElementById('navMenu');
+            if (menu && window.innerWidth <= 820) menu.classList.remove('open');
+        }
+
+        const TOOLS_CATALOG = {
+            ue4: [
+                { name: "mem_ue4_roots", desc: "Resuelve lib_base, FNamePool, GUObjectArray y GWorld en tiempo real." },
+                { name: "mem_get_world_actors", desc: "Extrae jugadores, bots, cajas de loot y coordenadas 3D (X, Y, Z)." },
+                { name: "mem_inspect_actor", desc: "Vuelca posición XYZ, rotación Pitch/Yaw/Roll, Mesh, Huesos y PlayerState." },
+                { name: "mem_set_ue4_config", desc: "Hot-Tuning: modifica offsets de cámara, actores y root sin reiniciar." },
+                { name: "mem_set_draw_config", desc: "Control de superposición de datos lógicos y depuración visual (cajas 2D/3D, líneas, radares)." },
+                { name: "mem_dump_fixed_elf", desc: "Vuelca y repara libUE4.so descifrada para análisis en IDA Pro y Ghidra." }
+            ],
+            memory: [
+                { name: "mem_read_hex / types", desc: "Lectura de memoria en formato hex o tipado (Int, Float, Vec3, ASCII)." },
+                { name: "mem_write_typed", desc: "Escritura tipada directa en RAM (modifica FOV, recoil o enteros en caliente)." },
+                { name: "mem_patch", desc: "Aplica parches de instrucciones ARM64 (NOPs, b, ret) con backup automático." },
+                { name: "mem_restore", desc: "Reversión instantánea de parches de memoria a su estado original." },
+                { name: "mem_read_pointer_chain", desc: "Sigue y resuelve cadenas de punteros multinivel en la memoria." },
+                { name: "mem_pattern_scan", desc: "Búsqueda AOB de firmas de bytes con comodines (??) en módulos .so." }
+            ],
+            process: [
+                { name: "mem_status", desc: "Consulta estado de la conexión, latencia ping, modo (USB/Wi-Fi) y PID." },
+                { name: "mem_attach", desc: "Vincula el daemon a un paquete específico (ej: com.proximabeta.mf.liteuamo)." },
+                { name: "mem_list_processes", desc: "Lista todos los procesos activos en Android y resalta juegos conocidos." },
+                { name: "mem_get_modules", desc: "Enumera módulos y librerías .so cargadas con dirección base y tamaño." }
+            ],
+            files: [
+                { name: "mem_fs_list", desc: "Explora directorios remotos en el celular (/data/local/tmp/) desde la PC o IA." },
+                { name: "mem_file_download", desc: "Descarga archivos desde el móvil a la PC a través de streaming TCP." },
+                { name: "mem_compress_archive", desc: "Comprime archivos o carpetas a formato ZIP o TAR en el teléfono." },
+                { name: "mem_push_auto_update", desc: "⚡ HOT-RELOAD: Actualiza el binario en el móvil en 400ms sin cerrar el juego." }
+            ]
+        };
+
+        function filterTools(category, tabBtn) {
+            document.querySelectorAll('.cat-tab').forEach(b => b.classList.remove('active'));
+            if (tabBtn) tabBtn.classList.add('active');
+
+            const container = document.getElementById('toolsGrid');
+            const items = TOOLS_CATALOG[category] || [];
+            container.innerHTML = items.map(tool => `
+                <div class="tool-card">
+                    <div class="tool-name">
+                        <svg class="icon" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                        <span>${tool.name}</span>
+                    </div>
+                    <div class="tool-desc">${tool.desc}</div>
+                </div>
+            `).join('');
+        }
+
+        // Clipboard with fallback for non-secure contexts
+        function copyText(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                return navigator.clipboard.writeText(text);
+            }
+            return new Promise((resolve, reject) => {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy') ? resolve() : reject(new Error('copy failed'));
+                } catch (e) {
+                    reject(e);
+                } finally {
+                    document.body.removeChild(ta);
+                }
+            });
+        }
+
+        function showToast() {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.classList.add('visible');
+            setTimeout(() => toast.classList.remove('visible'), 2400);
+        }
+
+        function copyTerminal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            copyText(el.innerText).then(showToast).catch(() => {});
+        }
+
+        // Nav active highlight on scroll + back-to-top visibility
+        const NAV_SECTIONS = ['instalacion', 'capacidades', 'autoupdate', 'tools'];
+        window.addEventListener('scroll', () => {
+            const pos = window.scrollY + 140;
+            let current = '';
+            NAV_SECTIONS.forEach(id => {
+                const sec = document.getElementById(id);
+                if (sec && pos >= sec.offsetTop) current = id;
+            });
+            document.querySelectorAll('.nav-menu > a').forEach(a => {
+                a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+            });
+            const bt = document.getElementById('backTop');
+            if (bt) bt.classList.toggle('visible', window.scrollY > 500);
+        }, { passive: true });
+
+        // Reveal on scroll
+        (function () {
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            const sel = '.metric-card, .feature-item, .flow-step, .showcase-card, .catalog-container, .cta-box';
+            document.querySelectorAll(sel).forEach(el => el.classList.add('reveal'));
+            const io = new IntersectionObserver(entries => {
+                entries.forEach(e => {
+                    if (e.isIntersecting) {
+                        e.target.classList.add('visible');
+                        io.unobserve(e.target);
+                    }
+                });
+            }, { threshold: 0.12 });
+            document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+        })();
+
+        // Close mobile menu with Escape / outside click
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                const m = document.getElementById('navMenu');
+                if (m) m.classList.remove('open');
+                const t = document.getElementById('menuToggle');
+                if (t) t.setAttribute('aria-expanded', 'false');
+            }
+        });
+        document.addEventListener('click', e => {
+            const menu = document.getElementById('navMenu');
+            const toggle = document.getElementById('menuToggle');
+            if (menu && toggle && menu.classList.contains('open') && !menu.contains(e.target) && !toggle.contains(e.target)) {
+                menu.classList.remove('open');
+                toggle.setAttribute('aria-expanded', 'false');
+            }
+        });
+
+        // Init
+        filterTools('ue4');
+    </script>
+</body>
+</html>

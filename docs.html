@@ -1,0 +1,1455 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentación Técnica — LINX MCP LECTOR | uam.lol/docs</title>
+    <meta name="description" content="Manual maestro de arquitectura, catálogo de herramientas MCP para IA, ingeniería inversa de Unreal Engine 4 y protocolos de ejecución.">
+    <meta name="theme-color" content="#04070c">
+    <meta name="color-scheme" content="dark">
+    <link rel="canonical" href="https://uam.lol/docs">
+    <link rel="icon" type="image/x-icon" href="favicon.ico?v=2">
+    <link rel="apple-touch-icon" href="icono-512.jpg?v=2">
+    <!-- Open Graph / Twitter -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="LINX MCP LECTOR">
+    <meta property="og:title" content="Documentación Técnica — LINX MCP LECTOR">
+    <meta property="og:description" content="Manual maestro: arquitectura Zero-Injection, catálogo de herramientas MCP para IA, ELF Fixer para IDA/Ghidra y calibración de offsets en caliente.">
+    <meta property="og:url" content="https://uam.lol/docs">
+    <meta property="og:image" content="https://uam.lol/icono-512.jpg?v=2">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Documentación Técnica — LINX MCP LECTOR">
+    <meta name="twitter:description" content="Arquitectura, herramientas MCP para IA y protocolos stealth, explicados paso a paso.">
+    <meta name="twitter:image" content="https://uam.lol/icono-512.jpg?v=2">
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "name": "LINX MCP LECTOR — Documentación Técnica",
+        "url": "https://uam.lol/docs",
+        "inLanguage": "es",
+        "description": "Manual de arquitectura, catálogo de herramientas MCP para IA e ingeniería inversa de Unreal Engine 4."
+    }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-base: #04070c;
+            --bg-surface: #090f18;
+            --bg-card: rgba(11, 18, 30, 0.85);
+            --bg-card-hover: rgba(16, 26, 44, 0.95);
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-glow: rgba(0, 240, 255, 0.4);
+            
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-tertiary: #64748b;
+            
+            --cyan: #00f0ff;
+            --blue: #38bdf8;
+            --purple: #a855f7;
+            --emerald: #10b981;
+            
+            --font-head: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+            --font-main: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'Fira Code', monospace;
+            --radius-lg: 18px;
+            --radius-md: 12px;
+            --radius-sm: 8px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+            background-image:
+                radial-gradient(ellipse 90% 55% at 50% -12%, rgba(0, 240, 255, 0.09), transparent 65%),
+                radial-gradient(ellipse 55% 45% at 105% 18%, rgba(168, 85, 247, 0.07), transparent 60%),
+                radial-gradient(ellipse 50% 40% at -5% 55%, rgba(255, 0, 122, 0.05), transparent 60%),
+                linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 100% 100%, 42px 42px, 42px 42px;
+        }
+
+        /* Lightweight panel glow — pure gradients, no blur filters (GPU friendly) */
+        .glow-panel { position: relative; }
+        .glow-panel::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            background:
+                radial-gradient(65% 90% at 50% -25%, rgba(0, 240, 255, 0.1), transparent 70%),
+                radial-gradient(55% 80% at 88% 115%, rgba(168, 85, 247, 0.09), transparent 70%);
+        }
+        .glow-panel.emerald::before {
+            background:
+                radial-gradient(65% 90% at 50% -25%, rgba(16, 185, 129, 0.11), transparent 70%),
+                radial-gradient(55% 80% at 88% 115%, rgba(0, 240, 255, 0.07), transparent 70%);
+        }
+
+        /* Container */
+        .container {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Icons */
+        .icon {
+            width: 20px;
+            height: 20px;
+            fill: none !important;
+            stroke: var(--cyan) !important;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            display: inline-block;
+            vertical-align: middle;
+            filter: drop-shadow(0 0 5px rgba(0, 240, 255, 0.4));
+        }
+
+        /* Header Navigation */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(4, 7, 12, 0.92);
+            -webkit-backdrop-filter: blur(20px);
+            backdrop-filter: blur(20px);
+        }
+        .header::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.45) 30%, rgba(168, 85, 247, 0.45) 70%, transparent);
+        }
+
+        .nav-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            color: var(--text-primary);
+        }
+
+        .brand-icon-box {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.25), rgba(168, 85, 247, 0.25));
+            border: 1px solid var(--cyan);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 14px rgba(0, 240, 255, 0.4);
+        }
+
+        .brand-text {
+            font-family: var(--font-head);
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-text span {
+            color: #a855f7;
+            text-shadow: 0 0 12px rgba(168, 85, 247, 0.55);
+        }
+
+        .brand-icon-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: inherit;
+        }
+
+        .footer-brand img {
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            box-shadow: 0 0 8px rgba(0, 240, 255, 0.35);
+        }
+
+        .nav-menu {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .nav-menu a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.88rem;
+            font-weight: 700;
+            transition: all 0.2s ease;
+        }
+
+        .nav-menu a:hover {
+            color: var(--cyan);
+            text-shadow: 0 0 8px var(--cyan);
+        }
+
+        .nav-icon-links {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: 6px;
+        }
+
+        .nav-icon-btn {
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+            text-decoration: none;
+        }
+
+        .nav-icon-btn:hover {
+            background: rgba(0, 240, 255, 0.12);
+            border-color: var(--cyan);
+            color: var(--cyan);
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .nav-icon-btn .icon {
+            width: 16px;
+            height: 16px;
+            stroke: currentColor !important;
+            filter: none;
+        }
+        .nav-icon-btn:hover .icon {
+            stroke: var(--cyan) !important;
+        }
+
+        /* Hamburger button */
+        .menu-toggle {
+            display: none;
+            width: 34px;
+            height: 34px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .menu-toggle .icon {
+            width: 18px;
+            height: 18px;
+            stroke: var(--cyan) !important;
+            filter: none;
+        }
+
+        .menu-toggle:hover {
+            border-color: var(--cyan);
+            background: rgba(0, 240, 255, 0.12);
+        }
+
+        /* Docs Layout */
+        .docs-header {
+            padding: 40px 0 20px;
+            text-align: center;
+        }
+
+        .docs-header h1 {
+            font-family: var(--font-head);
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: #fff;
+            letter-spacing: -0.5px;
+            margin-bottom: 12px;
+        }
+        
+        .docs-header p {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .docs-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 40px;
+            padding: 20px 0 80px;
+            align-items: start;
+        }
+
+        /* Mobile Sidebar Toggle */
+        .mobile-sidebar-toggle {
+            display: none;
+            width: 100%;
+            background: rgba(0, 240, 255, 0.1);
+            border: 1px solid var(--cyan);
+            color: var(--cyan);
+            padding: 12px;
+            border-radius: var(--radius-md);
+            font-family: var(--font-head);
+            font-weight: 800;
+            text-align: center;
+            cursor: pointer;
+            margin-bottom: 20px;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .mobile-sidebar-toggle .icon {
+            width: 16px; height: 16px; stroke: var(--cyan) !important;
+        }
+
+        /* Sidebar */
+        .docs-sidebar {
+            position: sticky;
+            top: 90px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-height: calc(100vh - 120px);
+            overflow-y: auto;
+        }
+
+        .sidebar-title {
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--cyan);
+            font-family: var(--font-head);
+        }
+
+        .sidebar-nav {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .sidebar-nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            transition: all 0.2s;
+            display: block;
+        }
+
+        .sidebar-nav a:hover, .sidebar-nav a.active {
+            color: #fff;
+            background: rgba(0, 240, 255, 0.12);
+            border-left: 3px solid var(--cyan);
+        }
+
+        /* Main Content */
+        .docs-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 40px;
+            min-width: 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .doc-section {
+            margin-bottom: 60px;
+            padding-bottom: 40px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .doc-section:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .doc-tag {
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: var(--cyan);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            display: block;
+            font-family: var(--font-head);
+        }
+
+        .doc-section h2 {
+            font-family: var(--font-head);
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            color: #fff;
+            letter-spacing: -0.5px;
+        }
+
+        .doc-section h3 {
+            font-family: var(--font-head);
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin: 30px 0 12px;
+            color: var(--blue);
+        }
+
+        .doc-section p {
+            color: var(--text-secondary);
+            font-size: 0.98rem;
+            margin-bottom: 16px;
+            line-height: 1.65;
+        }
+
+        .doc-section strong {
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .doc-section ul {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .doc-section ul li {
+            position: relative;
+            padding-left: 24px;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .doc-section ul li::before {
+            content: "▸";
+            position: absolute;
+            left: 0;
+            color: var(--cyan);
+            font-weight: bold;
+        }
+
+        /* Callout Blocks */
+        .callout {
+            background: rgba(168, 85, 247, 0.1);
+            border-left: 4px solid var(--purple);
+            padding: 16px 20px;
+            border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+            margin: 20px 0;
+        }
+
+        .callout p {
+            margin-bottom: 0;
+            color: #e2e8f0;
+            font-size: 0.95rem;
+        }
+
+        .callout.info {
+            background: rgba(0, 240, 255, 0.08);
+            border-left-color: var(--cyan);
+        }
+
+        /* Code Block */
+        .code-block {
+            background: #020408;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-sm);
+            padding: 16px 20px;
+            margin: 20px 0;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: #38bdf8;
+            position: relative;
+            overflow-x: auto;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
+            font-family: var(--font-main);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+
+        .copy-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #cbd5e1;
+            padding: 4px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.7rem;
+            font-family: var(--font-main);
+            font-weight: 700;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: var(--cyan);
+            color: #000;
+            border-color: var(--cyan);
+        }
+
+        /* Table */
+        .table-responsive {
+            overflow-x: auto;
+            margin: 20px 0;
+            background: #020408;
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            min-width: 600px;
+        }
+
+        .data-table th {
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--cyan);
+            text-align: left;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-subtle);
+            font-family: var(--font-head);
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+
+        .data-table td {
+            padding: 14px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            color: var(--text-secondary);
+        }
+
+        .data-table tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .tool-name-cell {
+            font-family: var(--font-mono);
+            color: var(--cyan);
+            font-weight: 700;
+        }
+
+        /* Footer */
+        .footer {
+            background: #020408;
+            padding: 24px 0;
+            position: relative;
+        }
+        .footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.35), rgba(168, 85, 247, 0.35), transparent);
+        }
+
+        .footer-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .footer-brand {
+            font-family: var(--font-head);
+            font-weight: 800;
+            color: var(--cyan);
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .footer-links {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .footer-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.82rem;
+            transition: color 0.2s;
+        }
+
+        .footer-links a:hover {
+            color: var(--cyan);
+        }
+
+        /* Toast */
+        .toast-msg {
+            position: fixed;
+            bottom: 78px;
+            right: 20px;
+            background: var(--cyan);
+            color: #000;
+            padding: 10px 18px;
+            border-radius: var(--radius-sm);
+            font-weight: 800;
+            font-size: 0.82rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.6);
+            transform: translateY(120px);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 1000;
+        }
+
+        .toast-msg.visible {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 1024px) {
+            .docs-layout {
+                grid-template-columns: 240px 1fr;
+                gap: 24px;
+            }
+            .docs-content {
+                padding: 30px;
+            }
+        }
+
+        @media (max-width: 820px) {
+            .menu-toggle { display: flex; }
+            .nav-menu {
+                position: fixed;
+                top: 57px;
+                left: 0;
+                width: 100%;
+                background: rgba(4, 7, 12, 0.98);
+                backdrop-filter: blur(20px);
+                border-bottom: 1px solid var(--border-subtle);
+                flex-direction: column;
+                padding: 20px 24px;
+                gap: 16px;
+                align-items: flex-start;
+                display: none;
+                box-shadow: 0 16px 30px rgba(0, 0, 0, 0.85);
+            }
+            .nav-menu.open { display: flex; }
+            .nav-icon-links { margin-left: 0; margin-top: 8px; gap: 12px; }
+
+            .docs-layout {
+                grid-template-columns: 1fr;
+            }
+            .mobile-sidebar-toggle {
+                display: flex;
+            }
+            .docs-sidebar {
+                display: none;
+                position: static;
+                max-height: none;
+                margin-bottom: 24px;
+            }
+            .docs-sidebar.open {
+                display: flex;
+            }
+            .docs-content {
+                padding: 20px;
+            }
+            .docs-header h1 {
+                font-size: 1.8rem;
+            }
+        }
+
+        /* Google Translate Widget Styling */
+        /* Hide Google Translate top bar */
+        .skiptranslate iframe { display: none !important; }
+        body { top: 0 !important; }
+        
+        /* Custom Lang Selector */
+        .custom-lang-sel {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            padding: 6px 8px;
+            border-radius: var(--radius-sm);
+            font-family: var(--font-main);
+            font-size: 0.8rem;
+            font-weight: 700;
+            outline: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-right: 10px;
+        }
+        .custom-lang-sel:hover {
+            border-color: var(--cyan);
+            color: var(--cyan);
+            background: rgba(0, 240, 255, 0.12);
+        }
+        .custom-lang-sel option {
+            background: var(--bg-surface);
+            color: var(--text-primary);
+        }
+
+        /* ===== Visual system v2 ===== */
+        ::selection { background: rgba(0, 240, 255, 0.28); color: #fff; }
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: #04070c; }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #0e7490, #7c3aed); border-radius: 8px; border: 2px solid #04070c; }
+
+        /* Code block accent hairline + scanlines */
+        .code-block::before {
+            content: '';
+            display: block;
+            width: 44px;
+            height: 2px;
+            border-radius: 2px;
+            background: linear-gradient(90deg, var(--cyan), var(--purple));
+            margin-bottom: 10px;
+        }
+        .code-block::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            border-radius: inherit;
+            background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.022) 0 1px, transparent 1px 3px);
+        }
+
+        /* Docs header title underline */
+        .docs-header h1 {
+            position: relative;
+            padding-bottom: 14px;
+        }
+        .docs-header h1::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: 0;
+            width: 120px;
+            height: 3px;
+            border-radius: 2px;
+            background: linear-gradient(90deg, transparent, var(--cyan), var(--purple), transparent);
+        }
+
+        /* Scanline overlay for terminals */
+        .scanlines {
+            position: relative;
+        }
+        .scanlines::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px);
+        }
+
+        /* ===== Chapter accent rotation ===== */
+        .doc-section h2 {
+            position: relative;
+            padding-bottom: 12px;
+        }
+        .doc-section h2::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 54px;
+            height: 3px;
+            border-radius: 2px;
+            background: var(--cyan);
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+        }
+        .doc-section:nth-of-type(4n+2) .doc-tag { color: #a855f7; }
+        .doc-section:nth-of-type(4n+2) h2::after { background: #a855f7; box-shadow: 0 0 10px rgba(168, 85, 247, 0.5); }
+        .doc-section:nth-of-type(4n+3) .doc-tag { color: #10b981; }
+        .doc-section:nth-of-type(4n+3) h2::after { background: #10b981; box-shadow: 0 0 10px rgba(16, 185, 129, 0.5); }
+        .doc-section:nth-of-type(4n+4) .doc-tag { color: #f59e0b; }
+        .doc-section:nth-of-type(4n+4) h2::after { background: #f59e0b; box-shadow: 0 0 10px rgba(245, 158, 11, 0.5); }
+
+        /* ===== UX Enhancements ===== */
+        :focus-visible {
+            outline: 2px solid var(--cyan);
+            outline-offset: 2px;
+            border-radius: 4px;
+        }
+
+        /* Reading progress bar */
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0%;
+            background: linear-gradient(90deg, var(--cyan), var(--purple));
+            z-index: 200;
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.6);
+            transition: width 0.08s linear;
+            pointer-events: none;
+        }
+
+        /* Reveal on scroll */
+        .reveal {
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: none;
+        }
+
+        /* Back to top */
+        .back-top {
+            position: fixed;
+            bottom: 22px;
+            right: 22px;
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(9, 15, 24, 0.9);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            cursor: pointer;
+            z-index: 900;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+        }
+        .back-top.visible {
+            opacity: 1;
+            pointer-events: auto;
+            transform: none;
+        }
+        .back-top:hover {
+            border-color: var(--cyan);
+            color: var(--cyan);
+            box-shadow: 0 0 14px rgba(0, 240, 255, 0.35);
+        }
+        .back-top .icon {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor !important;
+            filter: none;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .reveal { opacity: 1; transform: none; transition: none; }
+            .scroll-progress { transition: none; }
+        }
+
+        /* ===== Mobile refinements ===== */
+        @media (max-width: 600px) {
+            .container { padding: 0 16px; }
+            .docs-header { padding: 26px 0 12px; }
+            .docs-header h1 { font-size: 1.45rem; }
+            .docs-header p { font-size: 0.92rem; }
+            .doc-section h2 { font-size: 1.45rem; }
+            .doc-section h3 { font-size: 1.15rem; }
+            .docs-content { padding: 18px 15px; }
+            .code-block { font-size: 0.76rem; padding: 13px 14px; }
+            .data-table th, .data-table td { padding: 11px 12px; }
+            .callout { padding: 13px 15px; }
+            .mobile-sidebar-toggle { padding: 10px; font-size: 0.85rem; }
+            .back-top { width: 38px; height: 38px; bottom: 14px; right: 14px; }
+            .toast-msg { left: 14px; right: 14px; bottom: 64px; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Reading Progress Bar -->
+    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container nav-inner">
+            <a href="mcp.html" class="brand">
+                <div class="brand-icon-box">
+                    <img src="icono-512.jpg?v=2" alt="LINX MCP LECTOR" decoding="async">
+                </div>
+                <div class="brand-text">LINX <span>MCP LECTOR</span></div>
+            </a>
+
+            <nav class="nav-menu" id="navMenu">
+                <a href="mcp.html" onclick="closeNavMenu()">Inicio</a>
+                <a href="blog.php" onclick="closeNavMenu()" style="color: var(--cyan);">Blog</a>
+                
+                <div class="nav-icon-links">
+                    <!-- Custom Lang Selector -->
+                    <select id="custom_lang_selector" onchange="changeLanguage(this.value)" class="custom-lang-sel">
+                        <option value="es">🇪🇸 ES</option>
+                        <option value="en">🇺🇸 EN</option>
+                        <option value="pt">🇧🇷 PT</option>
+                        <option value="ru">🇷🇺 RU</option>
+                        <option value="zh-CN">🇨🇳 ZH</option>
+                        <option value="ar">🇸🇦 AR</option>
+                        <option value="fr">🇫🇷 FR</option>
+                        <option value="hi">🇮🇳 HI</option>
+                    </select>
+                    
+                    <div id="google_translate_element" style="display:none;"></div>
+
+                    <a href="https://uam.lol/j" target="_blank" rel="noopener noreferrer" class="nav-icon-btn" title="Telegram (uam.lol/j)" aria-label="Telegram">
+                        <svg class="icon" viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                    </a>
+                    <a href="https://github.com/xxnonxxp11/LINX_MCP_LECTOR" target="_blank" rel="noopener noreferrer" class="nav-icon-btn" title="GitHub Repositorio" aria-label="GitHub">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+                    </a>
+                </div>
+            </nav>
+
+            <button class="menu-toggle" id="menuToggle" aria-label="Menú" aria-expanded="false" onclick="toggleNavMenu()">
+                <svg class="icon" viewBox="0 0 24 24">
+                    <line x1="4" y1="6" x2="20" y2="6"/>
+                    <line x1="4" y1="12" x2="20" y2="12"/>
+                    <line x1="4" y1="18" x2="20" y2="18"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="docs-header">
+            <h1>Manual del Ecosistema LINX</h1>
+            <p>Bienvenido a la documentación oficial. Aquí aprenderás a dominar la arquitectura, aprovechar el motor MCP para Inteligencia Artificial y entender los protocolos de evasión.</p>
+        </div>
+    </div>
+
+    <div class="container docs-layout">
+        
+        <!-- Mobile Toggle Button -->
+        <div class="mobile-sidebar-toggle" onclick="toggleSidebar()">
+            <svg class="icon" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            <span>Mostrar Índice</span>
+        </div>
+
+        <!-- Sidebar Navigation -->
+        <aside class="docs-sidebar" id="docsSidebar">
+            <span class="sidebar-title">Índice del Manual</span>
+            <ul class="sidebar-nav">
+                <li><a href="#intro" class="active" onclick="closeSidebarOnMobile()">1. Introducción y Arquitectura</a></li>
+                <li><a href="#stealth" onclick="closeSidebarOnMobile()">2. Zero-Injection & Stealth</a></li>
+                <li><a href="#ue4" onclick="closeSidebarOnMobile()">3. Motor Unreal Engine 4</a></li>
+                <li><a href="#mcp" onclick="closeSidebarOnMobile()">4. Catálogo MCP (IA)</a></li>
+                <li><a href="#elffixer" onclick="closeSidebarOnMobile()">5. ELF Fixer (IDA & Ghidra)</a></li>
+                <li><a href="#hottuning" onclick="closeSidebarOnMobile()">6. Calibración de Offsets</a></li>
+                <li><a href="#autoupdate" onclick="closeSidebarOnMobile()">7. Motor Auto-Update</a></li>
+                <li><a href="#quickstart" onclick="closeSidebarOnMobile()">8. Puesta en Marcha Rápida</a></li>
+            </ul>
+        </aside>
+
+        <!-- Content Area -->
+        <main class="docs-content glow-panel">
+
+            <!-- Compatibility Banner -->
+            <div class="glow-panel emerald" style="position: relative; overflow: hidden; background: transparent; border: 1px solid rgba(16, 185, 129, 0.25); border-radius: var(--radius-md); margin-bottom: 24px;">
+                <div style="position: relative; z-index: 1; padding: 1.2rem; display: flex; align-items: center; gap: 15px; flex-wrap: wrap;">
+                    <img src="ayb-100.png" alt="Arena Breakout Lite" style="width: 50px; height: 50px; border-radius: 10px; object-fit: cover; box-shadow: 0 0 15px rgba(16,185,129,0.25); border: 1px solid #34d399;">
+                    <div style="flex: 1; min-width: 200px;">
+                        <h3 style="color: #34d399; margin-top: 0; margin-bottom: 4px; font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
+                            <svg class="icon" viewBox="0 0 24 24" style="stroke: #34d399; width: 18px; height: 18px;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                            Optimizado para Arena Breakout Lite
+                        </h3>
+                        <p style="color: var(--text-secondary); margin: 0; font-size: 0.9rem; line-height: 1.5;">
+                            El lector MCP viene pre-configurado para <strong>Arena Breakout Lite</strong>. Si intentas utilizarlo en otros juegos, ten en cuenta que deberás configurar o mejorar varias cosas, y a muchas de las funciones les podrían faltar detalles para funcionar en otros motores.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- SECTION 1: INTRO -->
+            <section class="doc-section" id="intro">
+                <span class="doc-tag">CAPÍTULO 01</span>
+                <h2>Introducción y Arquitectura General</h2>
+                <p>
+                    ¡Hola! Bienvenido a <strong>LINX_MCP_LECTOR</strong>. Esta es una plataforma avanzada de análisis de memoria externa, diseñada específicamente para videojuegos creados con <strong>Unreal Engine 4</strong> bajo la arquitectura <strong>Android ARM64</strong>.
+                </p>
+                <div class="callout info">
+                    <p>💡 <strong>Nuestro enfoque principal:</strong> Evitar la inyección de código y la manipulación directa de la aplicación del juego, operando 100% de manera externa para maximizar la seguridad y el rendimiento.</p>
+                </div>
+                <p>
+                    El sistema desacopla por completo la lectura de memoria de la ejecución del juego mediante tres capas coordinadas y altamente eficientes:
+                </p>
+                <ul>
+                    <li><strong>Daemon Nativo Android (<code>mem_server.sh</code>)</strong>: Ejecutable binario ultra-rápido en C++17 que corre con permisos de Superusuario (Root) e interactúa directamente con el kernel de Android.</li>
+                    <li><strong>Puente PC (<code>device_bridge.js</code> & <code>index.js</code>)</strong>: Servidor Node.js ligero que gestiona el túnel ADB, procesa la telemetría en tiempo real y despliega el Dashboard Web que ves.</li>
+                    <li><strong>Servidor MCP (<code>mcp_server.js</code>)</strong>: La interfaz estándar del <em>Model Context Protocol</em> para que tus asistentes de Inteligencia Artificial (Antigravity IDE, Claude, Gemini) tengan acceso a la memoria.</li>
+                </ul>
+            </section>
+
+            <!-- SECTION 2: STEALTH -->
+            <section class="doc-section" id="stealth">
+                <span class="doc-tag">CAPÍTULO 02</span>
+                <h2>Evasión Stealth y Canales de Memoria</h2>
+                <p>
+                    A diferencia de los métodos de inyección antiguos y detectables (como `ptrace`, `dlopen` o ganchos inline), LINX opera con <strong>Cero Inyección en el espacio de memoria del juego</strong>. Esto es vital para evitar ser detectado por sistemas de seguridad modernos.
+                </p>
+                <h3>1. Lectura por Syscalls Directas ARM64</h3>
+                <p>
+                    Utilizamos la función <code>process_vm_readv</code> (syscall número 270 en ARM64) y <code>pread64</code> directamente sobre <code>/proc/&lt;PID&gt;/mem</code> para extraer estructuras de forma limpia y externa.
+                </p>
+                <h3>2. Socket Unix Abstract (@memsvc)</h3>
+                <p>
+                    Para evitar ser escaneados, el daemon no abre ningún puerto TCP tradicional en Android (ej. `0.0.0.0:8088`). En su lugar, utilizamos un <strong>socket abstracto de dominio Unix</strong> (`@memsvc`), el cual es completamente invisible a los escaneos de red en <code>/proc/net/tcp</code>. 
+                </p>
+                <p>La comunicación con tu computadora se realiza mágicamente a través de ADB forwarding:</p>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>ADB Forward Command</span>
+                        <button class="copy-btn" onclick="copySnippet('adb-fwd')">Copiar</button>
+                    </div>
+                    <code id="adb-fwd">adb forward tcp:8088 localabstract:memsvc</code>
+                </div>
+            </section>
+
+            <!-- SECTION 3: UE4 -->
+            <section class="doc-section" id="ue4">
+                <span class="doc-tag">CAPÍTULO 03</span>
+                <h2>Jerarquía de Memoria en Unreal Engine 4</h2>
+                <p>Una vez dentro, el mapa de objetos del juego se resuelve automáticamente siguiendo la cadena de punteros clásica de Unreal Engine 4. ¡No necesitas hacer los cálculos a mano, LINX lo hace por ti!</p>
+                <div class="code-block">
+                    <code style="color: #4ade80;">libUE4.so ➔ GWorld ➔ PersistentLevel (+0x30) ➔ AActors (+0x98) ➔ LocalPlayer / Enemies
+   │
+   ├─ RootComponent (+0x158) ➔ Posición 3D (X, Y, Z)
+   ├─ Mesh (+0x370) ➔ Matriz de Huesos BoneTransforms (+0x5C0)
+   └─ PlayerState (+0x290) ➔ Nickname y Team ID</code>
+                </div>
+                <h3>Índices de la Matriz de Huesos (Arena Breakout)</h3>
+                <p>Para renderizar esqueletos perfectos, usamos estos pares de conexión anatómica estándar:</p>
+                <ul>
+                    <li><code>{15, 82}</code>: Clavícula a Cuello</li>
+                    <li><code>{15, 1}</code>: Clavícula a Pelvis</li>
+                    <li><code>{15, 53} / {53, 54} / {54, 87}</code>: Hombro, Codo y Muñeca Izquierda</li>
+                    <li><code>{15, 23} / {23, 24} / {24, 86}</code>: Hombro, Codo y Muñeca Derecha</li>
+                    <li><code>{1, 2} / {2, 4} / {4, 92}</code>: Cadera, Rodilla y Talón Izquierdo</li>
+                    <li><code>{1, 7} / {7, 9} / {9, 94}</code>: Cadera, Rodilla y Talón Derecho</li>
+                </ul>
+            </section>
+
+            <!-- SECTION 4: MCP TOOLS -->
+            <section class="doc-section" id="mcp">
+                <span class="doc-tag">CAPÍTULO 04</span>
+                <h2>Catálogo de Herramientas MCP para Inteligencia Artificial</h2>
+                <p>Estas son las herramientas JSON-RPC expuestas por <code>mcp_server.js</code>. Permiten a los modelos de lenguaje inspeccionar, comprender y actuar sobre el juego de forma autónoma.</p>
+                
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Herramienta</th>
+                                <th>Parámetros</th>
+                                <th>Descripción</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="tool-name-cell">mem_status</td>
+                                <td>(ninguno)</td>
+                                <td>Consulta estado de conexión, modo (USB/Wi-Fi), juego vinculado y PID.</td>
+                            </tr>
+                            <tr>
+                                <td class="tool-name-cell">mem_ue4_roots</td>
+                                <td>(ninguno)</td>
+                                <td>Obtiene lib_base, FNamePool, GUObjectArray y GWorld.</td>
+                            </tr>
+                            <tr>
+                                <td class="tool-name-cell">mem_get_world_actors</td>
+                                <td>limit (opcional)</td>
+                                <td>Extrae en vivo jugadores, bots, loot y coordenadas 3D (X,Y,Z).</td>
+                            </tr>
+                            <tr>
+                                <td class="tool-name-cell">mem_inspect_actor</td>
+                                <td>actor_address</td>
+                                <td>Radiografía profunda del Mesh, Huesos, RootComponent, PlayerState y más componentes.</td>
+                            </tr>
+                            <tr>
+                                <td class="tool-name-cell">mem_set_ue4_config</td>
+                                <td>key, value</td>
+                                <td>Hot-Tuning en tiempo real de offsets ("camera", "actors", "mesh", "root").</td>
+                            </tr>
+                            <tr>
+                                <td class="tool-name-cell">mem_set_draw_config</td>
+                                <td>key, value</td>
+                                <td>Control en vivo del HUD ESP ("box", "skeleton", "radar", "loot", "fov").</td>
+                            </tr>
+                            <tr>
+                                <td class="tool-name-cell">mem_write_typed</td>
+                                <td>address, type, value</td>
+                                <td>Escritura tipada directa y segura en RAM (float, int32, vec3, string).</td>
+                            </tr>
+                            <tr>
+                                <td class="tool-name-cell">mem_patch / restore</td>
+                                <td>address, hex_patch</td>
+                                <td>Aplica parches ARM64 en ensamblador con copia de seguridad y reversión instantánea.</td>
+                            </tr>
+                            <tr>
+                                <td class="tool-name-cell">mem_dump_fixed_elf</td>
+                                <td>module, output_path</td>
+                                <td>Vuelca y repara cabeceras de libUE4.so para abrirlo sin errores en IDA Pro o Ghidra.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- SECTION 5: ELF FIXER -->
+            <section class="doc-section" id="elffixer">
+                <span class="doc-tag">CAPÍTULO 05</span>
+                <h2>ELF Fixer: Reconstrucción para IDA Pro y Ghidra</h2>
+                <p>
+                    A menudo, los sistemas de protección modernos borran deliberadamente las cabeceras `Elf64_Phdr` y las secciones dinámicas en la memoria RAM para que no puedas analizarlas. ¡Ahí entra nuestro módulo <code>elf_fixer.cpp</code>!
+                </p>
+                <ul>
+                    <li><strong>Escaneo Profundo:</strong> Revisa los segmentos de código ejecutable (<code>.text</code>) y datos (<code>.rodata</code>, <code>.data</code>, <code>.bss</code>).</li>
+                    <li><strong>Reconstrucción:</strong> Regenera la tabla de secciones `SHT_PROGBITS` y `SHT_NOBITS`.</li>
+                    <li><strong>Restauración de Nombres:</strong> Recupera los bloques `DT_STRTAB` y `DT_SYMTAB` para poder leer los nombres de las funciones.</li>
+                    <li><strong>Resultado:</strong> Genera un archivo <code>.so</code> 100% válido y amigable, listo para ser analizado en tus desensambladores favoritos.</li>
+                </ul>
+            </section>
+
+            <!-- SECTION 6: HOT TUNING -->
+            <section class="doc-section" id="hottuning">
+                <span class="doc-tag">CAPÍTULO 06</span>
+                <h2>Calibración Dinámica de Offsets (Hot-Tuning)</h2>
+                <p>
+                    Imagina que el juego se actualiza y los offsets cambian. <strong>¡No tienes que recompilar el código C++!</strong> Mediante la Web UI o tu Asistente de IA, puedes sobreescribir las claves de manera inmediata.
+                </p>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>Configuración de Offsets en Caliente</span>
+                    </div>
+                    <code>"camera"           ➔ ViewProjection / Matriz POV (Default: 0x1100)
+"persistent_level" ➔ Puntero ULevel (Default: 0x30)
+"actors"           ➔ Array TArray&lt;AActor*&gt; (Default: 0x98)
+"root_comp"        ➔ USceneComponent* (Default: 0x158)
+"mesh"             ➔ USkeletalMeshComponent* (Default: 0x370)
+"bone_array"       ➔ Matriz de Huesos (Default: 0x5C0)</code>
+                </div>
+            </section>
+
+            <!-- SECTION 7: AUTO-UPDATER -->
+            <section class="doc-section" id="autoupdate">
+                <span class="doc-tag">CAPÍTULO 07</span>
+                <h2>Motor de Auto-Actualización (Hot-Reloading)</h2>
+                <p>
+                    Nuestra característica más épica. El módulo <code>auto_updater.cpp</code> te permite compilar nuevas versiones del daemon en tu PC e instalarlas en el celular <strong>en plena partida, sin cerrar el juego ni perder la sesión</strong>.
+                </p>
+                <div class="callout">
+                    <p><strong>1. Validación Segura (Sandbox):</strong> Antes de sustituir el proceso vivo, el daemon ejecuta un <code>fork()</code> y comprueba que el nuevo binario sea estable. Si hay un error, lo rechaza sin crashear tu juego.</p>
+                </div>
+                <div class="callout info">
+                    <p><strong>2. Reemplazo Atómico:</strong> Reemplaza el archivo y transfiere la conexión del socket abstracto de manera transparente en menos de <strong>400 milisegundos</strong>.</p>
+                </div>
+                <p>Así es como lo disparas desde la PC o a través de la IA:</p>
+                <div class="code-block">
+                    <div class="code-header">
+                        <span>Disparo de Auto-Update</span>
+                        <button class="copy-btn" onclick="copySnippet('autoupdate-cmd')">Copiar</button>
+                    </div>
+                    <code id="autoupdate-cmd"># Desde un terminal (script bat):
+adb push android_server/libs/arm64-v8a/mem_server.sh /data/local/tmp/mem_update.sh
+
+# O mediante comando JSON-RPC / MCP:
+{"cmd":"auto_update_binary","source":"/data/local/tmp/mem_update.sh"}</code>
+                </div>
+            </section>
+
+            <!-- SECTION 8: QUICKSTART -->
+            <section class="doc-section" id="quickstart">
+                <span class="doc-tag">CAPÍTULO 08</span>
+                <h2>Puesta en Marcha Rápida (En 3 Pasos)</h2>
+                <p>¿Listo para empezar? Así es como levantas todo el sistema en segundos:</p>
+                <ul>
+                    <li><strong>1. En tu Celular:</strong> Conecta el cable USB (asegúrate de tener la Depuración USB activa). Luego, usando MT Manager, copia el archivo <code>mem_server.sh</code> a <code>/data/local/tmp/</code>, asígnale permisos <code>777</code> y ejecútalo como Root.</li>
+                    <li><strong>2. En tu PC:</strong> Ve a la carpeta <code>pc_client/</code> y haz doble clic en <code>start_client.bat</code>. ¡Esto abrirá tu Web UI automáticamente!</li>
+                    <li><strong>3. Conecta tu IA:</strong> Si usas Antigravity, Claude o Gemini, simplemente añade <code>mcp_server.js</code> en tu archivo de configuración <code>mcp_config.json</code>.</li>
+                </ul>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div class="footer-brand">
+                <img src="icono-512.jpg?v=2" alt="LINX MCP LECTOR" loading="lazy" decoding="async">
+                <span>LINX_MCP_LECTOR • Open Source Project</span>
+            </div>
+            <div class="footer-links">
+                <a href="https://uam.lol/j" target="_blank" rel="noopener noreferrer">Telegram</a>
+                <span style="color: rgba(255,255,255,0.2);">•</span>
+                <a href="mcp.html">Volver al Inicio</a>
+                <span style="color: rgba(255,255,255,0.2);">•</span>
+                <a href="https://github.com/xxnonxxp11/LINX_MCP_LECTOR" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <span style="color: rgba(255,255,255,0.2);">•</span>
+                <a href="https://uam.lol" target="_blank" rel="noopener noreferrer">uam.lol</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back To Top -->
+    <button id="backTop" class="back-top" aria-label="Volver arriba" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+        <svg class="icon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+    </button>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast-msg">
+        <svg class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        <span>¡Código copiado al portapapeles!</span>
+    </div>
+
+    <!-- Google Translate Script -->
+    <script type="text/javascript">
+        function checkAutoTranslate() {
+            const userLang = (navigator.language || navigator.userLanguage).split('-')[0];
+            const disableAuto = localStorage.getItem('disable_autotranslate');
+            const cookieMatch = document.cookie.match(/googtrans=\/es\/([a-zA-Z-]+)/);
+            
+            // Auto-translate only if no cookie, no opt-out, and once per session
+            // (evita la doble carga del documento que penaliza LCP/TBT).
+            if (!cookieMatch && userLang !== 'es' && disableAuto !== 'true' && !sessionStorage.getItem('gt_auto_done')) {
+                sessionStorage.setItem('gt_auto_done', 'true');
+                const supported = ['en','pt','ru','zh-CN','ar','fr','hi'];
+                const target = supported.includes(userLang) ? userLang : 'en';
+                document.cookie = `googtrans=/es/${target}; path=/`;
+                location.reload();
+                return;
+            }
+
+            // Sync select box with current language
+            const langSelect = document.getElementById('custom_lang_selector');
+            if (cookieMatch && cookieMatch[1] && cookieMatch[1] !== 'es') {
+                const opts = Array.from(langSelect.options).map(o => o.value);
+                if (opts.includes(cookieMatch[1])) {
+                    langSelect.value = cookieMatch[1];
+                }
+            } else {
+                langSelect.value = 'es';
+            }
+        }
+
+        function changeLanguage(lang) {
+            if (lang === 'es') {
+                localStorage.setItem('disable_autotranslate', 'true');
+                document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+                document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=.' + location.hostname + '; path=/;';
+            } else {
+                localStorage.removeItem('disable_autotranslate');
+                document.cookie = `googtrans=/es/${lang}; path=/`;
+            }
+            location.reload();
+        }
+        
+        checkAutoTranslate();
+
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({pageLanguage: 'es', autoDisplay: false}, 'google_translate_element');
+        }
+
+        // Carga diferida de Google Translate SOLO si hay cookie de traducción
+        // (visitante que ya tradujo antes). Para visitantes en español no se
+        // carga nunca: ahorra ~95KB de JS y elimina sus tareas largas (TBT).
+        function loadTranslateScript() {
+            if (document.getElementById('gtScript')) return;
+            var s = document.createElement('script');
+            s.id = 'gtScript';
+            s.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+            document.body.appendChild(s);
+        }
+        if (/googtrans=/.test(document.cookie)) {
+            if ('requestIdleCallback' in window) {
+                requestIdleCallback(loadTranslateScript, { timeout: 4000 });
+            } else {
+                setTimeout(loadTranslateScript, 2500);
+            }
+        }
+    </script>
+
+    <script>
+        // Header Nav Toggle
+        function toggleNavMenu() {
+            const menu = document.getElementById('navMenu');
+            if (menu) {
+                menu.classList.toggle('open');
+                const t = document.getElementById('menuToggle');
+                if (t) t.setAttribute('aria-expanded', String(menu.classList.contains('open')));
+            }
+        }
+
+        function closeNavMenu() {
+            const menu = document.getElementById('navMenu');
+            if (menu && window.innerWidth <= 820) menu.classList.remove('open');
+        }
+
+        // Mobile Sidebar Toggle
+        function toggleSidebar() {
+            const sidebar = document.getElementById('docsSidebar');
+            if (sidebar) sidebar.classList.toggle('open');
+        }
+
+        function closeSidebarOnMobile() {
+            const sidebar = document.getElementById('docsSidebar');
+            if (sidebar && window.innerWidth <= 820) sidebar.classList.remove('open');
+        }
+
+        // Clipboard with fallback for non-secure contexts
+        function copyText(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                return navigator.clipboard.writeText(text);
+            }
+            return new Promise((resolve, reject) => {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                try {
+                    document.execCommand('copy') ? resolve() : reject(new Error('copy failed'));
+                } catch (e) {
+                    reject(e);
+                } finally {
+                    document.body.removeChild(ta);
+                }
+            });
+        }
+
+        function showToast() {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.classList.add('visible');
+            setTimeout(() => toast.classList.remove('visible'), 2400);
+        }
+
+        // Copy functionality
+        function copySnippet(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            copyText(el.innerText).then(showToast).catch(() => {});
+        }
+
+        // Active sidebar link highlighting + reading progress + back-to-top
+        const progressBar = document.getElementById('scrollProgress');
+        window.addEventListener('scroll', () => {
+            const sections = document.querySelectorAll('.doc-section');
+            const scrollPos = window.scrollY + 120;
+
+            sections.forEach(sec => {
+                const top = sec.offsetTop;
+                const height = sec.offsetHeight;
+                const id = sec.getAttribute('id');
+                if (scrollPos >= top && scrollPos < top + height) {
+                    document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
+                    const activeLink = document.querySelector(`.sidebar-nav a[href="#${id}"]`);
+                    if (activeLink) activeLink.classList.add('active');
+                }
+            });
+
+            if (progressBar) {
+                const docH = document.documentElement.scrollHeight - window.innerHeight;
+                progressBar.style.width = (docH > 0 ? (window.scrollY / docH) * 100 : 0) + '%';
+            }
+
+            const bt = document.getElementById('backTop');
+            if (bt) bt.classList.toggle('visible', window.scrollY > 500);
+        }, { passive: true });
+
+        // Reveal on scroll
+        (function () {
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            document.querySelectorAll('.doc-section').forEach(el => el.classList.add('reveal'));
+            const io = new IntersectionObserver(entries => {
+                entries.forEach(e => {
+                    if (e.isIntersecting) {
+                        e.target.classList.add('visible');
+                        io.unobserve(e.target);
+                    }
+                });
+            }, { threshold: 0.05 });
+            document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+        })();
+
+        // Close mobile menu with Escape / outside click
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                const m = document.getElementById('navMenu');
+                if (m) m.classList.remove('open');
+                const sb = document.getElementById('docsSidebar');
+                if (sb && window.innerWidth <= 820) sb.classList.remove('open');
+                const t = document.getElementById('menuToggle');
+                if (t) t.setAttribute('aria-expanded', 'false');
+            }
+        });
+        document.addEventListener('click', e => {
+            const menu = document.getElementById('navMenu');
+            const toggle = document.getElementById('menuToggle');
+            if (menu && toggle && menu.classList.contains('open') && !menu.contains(e.target) && !toggle.contains(e.target)) {
+                menu.classList.remove('open');
+                toggle.setAttribute('aria-expanded', 'false');
+            }
+        });
+    </script>
+</body>
+</html>

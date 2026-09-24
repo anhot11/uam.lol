@@ -1,0 +1,14 @@
+User-agent: *
+Allow: /
+Disallow: /admin-md
+Disallow: /admin-md.php
+Disallow: /md/
+Disallow: /lib/
+Disallow: /data/
+Disallow: /*.7z$
+
+# Bots de IA: permitido rastrear el contenido público (opcional, borra si no lo quieres)
+User-agent: GPTBot
+Allow: /
+
+Sitemap: https://uam.lol/sitemap.xml

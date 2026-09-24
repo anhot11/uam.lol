@@ -1,0 +1,111 @@
+# ----------------------------------------------------------------------
+# 1. PÁGINAS DE ERROR
+# ----------------------------------------------------------------------
+ErrorDocument 403 https://tarampampam.github.io/error-pages/hacker-terminal/403.html
+ErrorDocument 404 https://www.waterfox.com/support/server-not-found-connection-problem
+ErrorDocument 500 https://tarampampam.github.io/error-pages/cats/500.html
+
+# ----------------------------------------------------------------------
+# 2. OCULTAR EXTENSIONES (.html y .php)
+# ----------------------------------------------------------------------
+RewriteEngine On
+
+# c) Sin barra final en URLs que no son directorios reales (/blog/ → /blog)
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.+)/$ /$1 [R=301,L]
+
+# A. Redirigir dinámicamente si el usuario escribe .html o .php en la URL (solo para GET/HEAD, nunca en POST)
+RewriteCond %{REQUEST_METHOD} !POST
+RewriteCond %{THE_REQUEST} ^[A-Z]{3,}\s([^.]+)\.(html|php) [NC]
+RewriteRule ^ %1 [R=301,L]
+
+# B. Mapear /j y /J directamente a J.php
+RewriteRule ^[jJ]$ J.php [L]
+
+# C. Si existe un archivo .php con ese nombre, leer internamente .php
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}\.php -f
+RewriteRule ^(.*)$ $1.php [L]
+
+# D. Si existe un archivo .html con ese nombre, leer internamente .html
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}\.html -f
+RewriteRule ^(.*)$ $1.html [L]
+
+# ----------------------------------------------------------------------
+# 3. CABECERAS DE SEGURIDAD Y PRIVACIDAD
+# ----------------------------------------------------------------------
+Options -Indexes
+
+<IfModule mod_headers.c>
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-XSS-Protection "1; mode=block"
+</IfModule>
+
+
+# ----------------------------------------------------------------------
+# 4. COMPRESION Y CACHE DE ESTATICOS (rendimiento)
+# ----------------------------------------------------------------------
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css text/javascript
+    AddOutputFilterByType DEFLATE application/javascript application/json
+    AddOutputFilterByType DEFLATE image/svg+xml application/xml
+</IfModule>
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpeg "access plus 6 months"
+    ExpiresByType image/png "access plus 6 months"
+    ExpiresByType image/webp "access plus 6 months"
+    ExpiresByType image/gif "access plus 6 months"
+    ExpiresByType image/x-icon "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 6 months"
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+<IfModule mod_headers.c>
+    <FilesMatch "\.(jpg|jpeg|png|webp|gif|ico|svg|woff2)$">
+        Header set Cache-Control "public, max-age=15552000, immutable"
+    </FilesMatch>
+    <FilesMatch "\.(css|js)$">
+        Header set Cache-Control "public, max-age=2592000"
+    </FilesMatch>
+</IfModule>
+
+# ----------------------------------------------------------------------
+# 5. PUBLICACIONES MARKDOWN (blog + panel privado)
+# ----------------------------------------------------------------------
+# Sitemap dinámico (incluye automáticamente cada artículo publicado)
+RewriteRule ^sitemap(\.xml)?$ sitemap.php [L]
+
+# URLs amigables: /p/mi-articulo (corta, principal)  ·  /post/ (compatibilidad)  ·  /blog
+RewriteRule ^p/([a-z0-9][a-z0-9_-]{0,79})/?$ post.php?p=$1 [L,QSA]
+RewriteRule ^post/([a-z0-9][a-z0-9_-]{0,79})/?$ post.php?p=$1 [L,QSA]
+
+# Bloquear acceso directo a los .md crudos, datos, configuración y librerías
+RewriteRule ^md/ - [F,L]
+RewriteRule ^lib/ - [F,L]
+RewriteRule ^data/ - [F,L]
+
+<FilesMatch "^(md-config.*\.php|\.env|\.git|\.htaccess)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<FilesMatch "\.(md|markdown|json|log|bak|sql)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
