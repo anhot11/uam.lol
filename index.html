@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="uam.lol — Herramientas, aplicaciones Android nativas e investigación de software y memoria para Unreal Engine con soporte de IA: MCP Lector, yCode, yNotes y lwBrowser.">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="uam.lol — High-performance software, native Android apps, and real-time Unreal Engine memory tools with AI support: MCP Reader, yCode, yNotes, and lwBrowser." data-i18n-attr="content:meta_description">
     <meta name="theme-color" content="#09090b">
 
-    <title>uam.lol | Herramientas, Apps e Investigación</title>
+    <title data-i18n="page_title">uam.lol | Tools, Apps &amp; Research</title>
     <link rel="canonical" href="https://uam.lol/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="uam.lol">
-    <meta property="og:title" content="uam.lol | Herramientas, Apps e Investigación">
-    <meta property="og:description" content="Ecosistema de proyectos abiertos, ingeniería inversa y herramientas nativas: MCP Lector para Unreal Engine, yCode, yNotes y lwBrowser.">
+    <meta property="og:title" content="uam.lol | Tools, Apps &amp; Research" data-i18n-attr="content:og_title">
+    <meta property="og:description" content="Open ecosystem of native apps, reverse engineering, and real-time AI memory tooling: MCP Reader for Unreal Engine, yCode, yNotes, and lwBrowser." data-i18n-attr="content:og_description">
     <meta property="og:url" content="https://uam.lol/">
     <meta property="og:image" content="https://uam.lol/icono-512.jpg?v=2">
     <meta name="twitter:card" content="summary">
@@ -27,7 +27,7 @@
                 "url": "https://uam.lol/",
                 "name": "uam.lol",
                 "alternateName": ["UAM", "uamlol"],
-                "inLanguage": "es"
+                "inLanguage": ["en", "es"]
             },
             {
                 "@type": "Organization",
@@ -49,12 +49,36 @@
     }
     </script>
 
+    <!-- Fast language resolution before rendering (No FOUC) -->
+    <script>
+      (function () {
+        try {
+          var p = new URLSearchParams(window.location.search);
+          var q = p.get('lang');
+          var lang = null;
+          if (q === 'es' || q === 'en') {
+            lang = q.toLowerCase();
+          } else {
+            var c = localStorage.getItem('uam_i18n_lang');
+            var ts = parseInt(localStorage.getItem('uam_i18n_ts'), 10);
+            if (c && ts && (Date.now() - ts < 604800000)) {
+              lang = c;
+            }
+          }
+          if (lang) {
+            document.documentElement.lang = lang;
+            document.documentElement.setAttribute('data-current-lang', lang);
+          }
+        } catch (e) {}
+      })();
+    </script>
+
     <!-- Favicons -->
     <link rel="icon" href="/favicon.ico?v=3" sizes="48x48">
     <link rel="icon" href="/sinfondo-512.png?v=3" type="image/png" sizes="512x512">
     <link rel="apple-touch-icon" href="/icono-512.jpg?v=2">
 
-    <!-- Google Fonts -->
+    <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -66,53 +90,53 @@
 
     <!-- ================= HEADER ================= -->
     <header class="site-header">
-        <nav class="nav-pill" id="navPill" aria-label="Navegación principal">
+        <nav class="nav-pill" id="navPill" aria-label="Main Navigation">
             <a href="#inicio" class="brand">
-                <img src="/sinfondo-512.png" alt="Logo de UAM.lol" width="32" height="32">
+                <img src="/sinfondo-512.png" alt="UAM.lol logo" width="30" height="30" data-i18n-attr="alt:nav_brand_alt">
                 <span>uam.lol</span>
             </a>
 
             <div class="nav-links">
                 <a href="#proyectos">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
-                    Proyectos
+                    <span data-i18n="nav_projects">Projects</span>
                 </a>
                 <a href="/blog">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/></svg>
-                    Investigaciones
+                    <span data-i18n="nav_research">Research</span>
                 </a>
                 <a href="#contacto">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-                    Contacto
+                    <span data-i18n="nav_contact">Contact</span>
                 </a>
             </div>
 
             <div class="nav-actions">
-                <a href="/china" class="btn btn-chinese btn-sm" title="Ver versión en chino">
+                <a href="/china" class="btn btn-chinese" data-i18n-attr="title:btn_chinese">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" x2="22" y1="12" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    中文 · Ver en chino
+                    <span>中文</span><span class="zh-extra" data-i18n="btn_chinese_extra"> · View in Chinese</span>
                 </a>
-                <button class="hamburger" id="menuBtn" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobileMenu">
+                <button class="hamburger" id="menuBtn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileMenu" data-i18n-attr="aria-label:btn_menu_label">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
                 </button>
             </div>
 
             <div class="mobile-menu" id="mobileMenu">
                 <a href="#proyectos">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
-                    Proyectos
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+                    <span data-i18n="nav_projects">Projects</span>
                 </a>
                 <a href="/blog">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/></svg>
-                    Investigaciones
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/><path d="M6 6h10"/><path d="M6 10h10"/></svg>
+                    <span data-i18n="nav_research">Research</span>
                 </a>
                 <a href="#contacto">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-                    Contacto
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                    <span data-i18n="nav_contact">Contact</span>
                 </a>
                 <a href="/china">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" x2="22" y1="12" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-                    中文 · Ver en chino
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" x2="22" y1="12" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                    <span data-i18n="btn_chinese">中文 · View in Chinese</span>
                 </a>
             </div>
         </nav>
@@ -129,41 +153,41 @@
                     <div class="hero-content">
                         <div class="hero-badge">
                             <span class="pulse-dot"></span>
-                            Herramientas · Aplicaciones · Investigación
+                            <span data-i18n="hero_badge">Tools · Applications · Research</span>
                         </div>
                         <h1 class="hero-title">
-                            Ingeniería inversa, apps y <span class="highlight">herramientas</span>
+                            <span data-i18n="hero_title_1">Reverse engineering, apps &amp;</span> <span class="highlight"><span data-i18n="hero_title_hl">tools</span></span>
                         </h1>
-                        <p class="hero-desc">
-                            Desarrollamos software de alto rendimiento: lectores de memoria en tiempo real para Unreal Engine con soporte MCP, interfaces móviles para agentes de IA y utilidades Android ultraligeras.
+                        <p class="hero-desc" data-i18n="hero_desc">
+                            We build high-performance software: real-time memory readers for Unreal Engine with MCP support, touch-first mobile workspaces for AI coding agents, and ultra-light Android utilities.
                         </p>
                         <div class="hero-actions">
                             <a href="#proyectos" class="btn btn-primary btn-lg">
-                                Explorar proyectos
-                                <svg class="arrow-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                                <span data-i18n="hero_cta_projects">Explore projects</span>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
                             </a>
                             <a href="/blog" class="btn btn-outline btn-lg">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-                                Leer investigaciones
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                                <span data-i18n="hero_cta_research">Read research</span>
                             </a>
                         </div>
                         <div class="hero-stats">
                             <div class="hero-stat-item">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-                                100% Código abierto
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                                <span data-i18n="hero_stat_open_source">100% Open source</span>
                             </div>
                             <div class="hero-stat-item">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-                                Sin intermediarios
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                                <span data-i18n="hero_stat_direct">Direct access, no middleman</span>
                             </div>
                             <div class="hero-stat-item">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-                                Alto rendimiento
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                                <span data-i18n="hero_stat_perf">High performance</span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Código C++ con offsets y syntax highlighting (mantenido y mejorado) -->
+                    <!-- Código C++ con offsets y syntax highlighting (mantenido) -->
                     <div class="code-window-wrap">
                         <div class="code-window-tilt">
                             <div class="code-window">
@@ -174,7 +198,7 @@
                                         <span class="window-dot dot-green"></span>
                                     </div>
                                     <div class="window-filename">
-                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
                                         ue4_entity_offsets.cpp
                                     </div>
                                     <span class="window-tag">ARM64</span>
@@ -191,8 +215,8 @@
 <span class="syn-f">printf</span>(<span class="syn-s">"Entity ID: 0x%llX | HP: %.1f"</span>, entity.<span class="syn-p">id</span>, entity.<span class="syn-p">hp</span>);<span class="cursor-blink"></span></pre>
                                 </div>
                                 <div class="window-badge">
-                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-                                    Memoria viva
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                                    <span data-i18n="hero_badge_live">Live memory</span>
                                 </div>
                             </div>
                         </div>
@@ -205,49 +229,48 @@
         <section id="proyectos" class="section">
             <div class="container">
                 <div class="section-head reveal">
-                    <span class="section-kicker">Catálogo de Proyectos</span>
-                    <h2 class="section-title">Herramientas y aplicaciones desarrolladas</h2>
-                    <p class="section-subtitle">
-                        Cada proyecto resuelve un reto específico de arquitectura, análisis en tiempo real o experiencia móvil.
+                    <span class="section-kicker" data-i18n="sec_projects_kicker">Project Catalog</span>
+                    <h2 class="section-title" data-i18n="sec_projects_title">Featured tools &amp; applications</h2>
+                    <p class="section-subtitle" data-i18n="sec_projects_sub">
+                        Each project solves a specific challenge in system architecture, real-time memory analysis, or mobile experience.
                     </p>
                 </div>
 
                 <!-- 1) PROYECTO DESTACADO: MCP Lector de Memoria -->
                 <article class="featured-card reveal">
                     <div class="featured-badge-ribbon">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                        Proyecto Destacado
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                        <span data-i18n="mcp_badge">Featured Project</span>
                     </div>
 
                     <div class="featured-grid">
                         <div class="featured-left">
                             <div class="featured-header">
-                                <!-- Icono vectorial chip/memoria de alta calidad -->
                                 <div class="project-icon-box glow-mcp" aria-hidden="true">
-                                    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M9 2v2"/><path d="M15 2v2"/><path d="M9 20v2"/><path d="M15 20v2"/><path d="M20 9h2"/><path d="M20 14h2"/><path d="M2 9h2"/><path d="M2 14h2"/></svg>
+                                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/><path d="M9 2v2"/><path d="M15 2v2"/><path d="M9 20v2"/><path d="M15 20v2"/><path d="M20 9h2"/><path d="M20 14h2"/><path d="M2 9h2"/><path d="M2 14h2"/></svg>
                                 </div>
                                 <div>
-                                    <h3 class="project-title">MCP Lector de Memoria</h3>
-                                    <p class="project-tagline">MCP que lee la memoria de juegos de Unreal Engine en tiempo real para que una IA la analice.</p>
+                                    <h3 class="project-title" data-i18n="mcp_title">MCP Memory Reader</h3>
+                                    <p class="project-tagline" data-i18n="mcp_tagline">MCP server that reads Unreal Engine game memory in real time for AI analysis.</p>
                                 </div>
                             </div>
 
                             <ul class="feature-list">
                                 <li class="feature-item">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="m17 5-5-3-5 3"/><path d="m17 19-5 3-5-3"/><circle cx="12" cy="12" r="3"/></svg>
-                                    <span><strong>30+ herramientas MCP</strong> listas para inspección de actores, componentes y jerarquías.</span>
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20"/><path d="m17 5-5-3-5 3"/><path d="m17 19-5 3-5-3"/><circle cx="12" cy="12" r="3"/></svg>
+                                    <span data-i18n="mcp_feat_1">30+ MCP tools ready for deep inspection of actors, components, and hierarchies.</span>
                                 </li>
                                 <li class="feature-item">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
-                                    <span><strong>Dashboard web interactivo</strong> para monitorizar streams y eventos en tiempo real.</span>
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+                                    <span data-i18n="mcp_feat_2">Interactive web dashboard to monitor live streams and memory events.</span>
                                 </li>
                                 <li class="feature-item">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
-                                    <span><strong>Compatible con Antigravity, Claude Code y Gemini</strong> mediante el protocolo MCP estándar.</span>
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
+                                    <span data-i18n="mcp_feat_3">Compatible with Antigravity, Claude Code, and Gemini via standard MCP.</span>
                                 </li>
                                 <li class="feature-item">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                                    <span><strong>Arquitectura sigilosa</strong>: lector externo sin inyección destructiva ni ptrace invasivo.</span>
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                                    <span data-i18n="mcp_feat_4">Stealth architecture: external reader without destructive injection or intrusive ptrace.</span>
                                 </li>
                             </ul>
 
@@ -264,25 +287,22 @@
                                     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.523 15.3414c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.551 0 .9993.4482.9993.9993.0001.5511-.4483.9997-.9993.9997m-11.046 0c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5511 0 .9993.4482.9993.9993 0 .5511-.4482.9997-.9993.9997m11.4045-6.02l1.9973-3.4592a.416.416 0 00-.1521-.5676.416.416 0 00-.5676.1521l-2.0223 3.503C15.5902 8.411 13.8559 8 12 8s-3.5902.411-5.1368.9497L4.8409 5.4467a.4161.4161 0 00-.5677-.1521.4157.4157 0 00-.1521.5676l1.9973 3.4592C2.6889 11.1867.3432 14.6589 0 18.761h24c-.3432-4.1021-2.6889-7.5743-6.1185-9.4396"/></svg>
                                     Android ARM64
                                 </span>
-                                <span class="tech-chip">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><circle cx="15.5" cy="8.5" r="1.5"/><path d="M9 16c.85.65 1.95 1 3 1s2.15-.35 3-1"/></svg>
-                                    Model Context Protocol
-                                </span>
+                                <span class="tech-chip">MCP</span>
                             </div>
 
                             <div class="project-actions">
                                 <a href="/mcp" class="btn btn-primary">
-                                    Ver documentación
-                                    <svg class="arrow-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                                    <span data-i18n="mcp_btn_web">View docs</span>
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
                                 </a>
                                 <a href="https://github.com/uamo11/LINX_MCP_LECTOR" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
                                     <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
-                                    GitHub
+                                    <span data-i18n="mcp_btn_github">GitHub</span>
                                 </a>
                             </div>
                         </div>
 
-                        <!-- Snippet de código / inspector en tiempo real del MCP -->
+                        <!-- Snippet C++ / Stream inspector del MCP -->
                         <div class="code-window-tilt">
                             <div class="code-window">
                                 <div class="window-header">
@@ -292,24 +312,24 @@
                                         <span class="window-dot dot-green"></span>
                                     </div>
                                     <div class="window-filename">
-                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
+                                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
                                         mcp_session_stream.log
                                     </div>
                                     <span class="window-tag">STREAM</span>
                                 </div>
                                 <div class="window-body">
 <pre><span class="syn-c">// Evento de resolución MCP en vivo</span>
-[<span class="syn-n">14:20:01.002</span>] MCP Client conectado via STDIO
-[<span class="syn-n">14:20:01.005</span>] Buscando GWorld en libUE4.so...
-[<span class="syn-n">14:20:01.012</span>] GWorld resuelto: <span class="syn-s">0x7d43a2f000</span>
-[<span class="syn-n">14:20:01.014</span>] Leyendo PersistentLevel (offset <span class="syn-n">0x30</span>)
-[<span class="syn-n">14:20:01.018</span>] ActorArray: <span class="syn-n">142</span> entidades activas
-[<span class="syn-n">14:20:01.020</span>] Cifrado de bones desarmado (<span class="syn-n">11ms</span>)
-[<span class="syn-n">14:20:01.022</span>] <span class="syn-t">Ready</span>: AI Tool `inspect_actor` lista.<span class="cursor-blink"></span></pre>
+[<span class="syn-n">14:20:01.002</span>] MCP Client connected via STDIO
+[<span class="syn-n">14:20:01.005</span>] Scanning GWorld in libUE4.so...
+[<span class="syn-n">14:20:01.012</span>] GWorld resolved: <span class="syn-s">0x7d43a2f000</span>
+[<span class="syn-n">14:20:01.014</span>] Reading PersistentLevel (offset <span class="syn-n">0x30</span>)
+[<span class="syn-n">14:20:01.018</span>] ActorArray: <span class="syn-n">142</span> active entities
+[<span class="syn-n">14:20:01.020</span>] Bone transforms decrypted (<span class="syn-n">11ms</span>)
+[<span class="syn-n">14:20:01.022</span>] <span class="syn-t">Ready</span>: AI Tool `inspect_actor` stream live.<span class="cursor-blink"></span></pre>
                                 </div>
                                 <div class="window-badge">
-                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-                                    11ms latencia
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                                    <span data-i18n="mcp_latency">11ms latency</span>
                                 </div>
                             </div>
                         </div>
@@ -326,33 +346,33 @@
                                 <div class="project-icon-box glow-ycode">
                                     <picture>
                                         <source srcset="/assets/ycode.webp" type="image/webp">
-                                        <img src="/assets/ycode.png" alt="Logo de yCode" width="64" height="64" loading="lazy">
+                                        <img src="/assets/ycode.png" alt="yCode logo" width="56" height="56" loading="lazy">
                                     </picture>
                                 </div>
                                 <div class="card-titles">
-                                    <h3 class="card-title">yCode</h3>
-                                    <p class="card-tagline">Workspace nativo Android para agentes de IA: Antigravity, Claude Code y OpenCode.</p>
+                                    <h3 class="card-title" data-i18n="ycode_title">yCode</h3>
+                                    <p class="card-tagline" data-i18n="ycode_tagline">Native Android workspace for AI coding agents: Antigravity, Claude Code &amp; OpenCode.</p>
                                 </div>
                             </div>
 
                             <ul class="card-features">
                                 <li class="card-feature feat-ycode">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10H12V2z"/><path d="M12 12 2.1 12.5"/></svg>
-                                    <span>Agentes en el móvil vía PRoot o conectados a OpenCode remoto en PC/VPS.</span>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10H12V2z"/><path d="M12 12 2.1 12.5"/></svg>
+                                    <span data-i18n="ycode_feat_1">Run agents locally on-device via PRoot or connect to remote OpenCode servers on PC/VPS.</span>
                                 </li>
                                 <li class="card-feature feat-ycode">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>
-                                    <span>Workspace de repositorios con navegador de archivos y visor de proyectos.</span>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>
+                                    <span data-i18n="ycode_feat_2">Repository workspace with full file tree navigator and project viewer.</span>
                                 </li>
                                 <li class="card-feature feat-ycode">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><line x1="6" x2="6" y1="9" y2="21"/></svg>
-                                    <span>Revisión de Git, aprobación interactiva de herramientas y dictado por voz.</span>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><line x1="6" x2="6" y1="9" y2="21"/></svg>
+                                    <span data-i18n="ycode_feat_3">Git review &amp; diff, interactive tool approval, and voice input.</span>
                                 </li>
                             </ul>
 
                             <div class="project-disclaimer">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
-                                <span>Proyecto independiente, sin afiliación con Anthropic, Google ni OpenCode.</span>
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+                                <span data-i18n="ycode_disclaimer">Independent project, not affiliated with Anthropic, Google, or OpenCode.</span>
                             </div>
                         </div>
 
@@ -366,16 +386,16 @@
 
                             <div class="card-actions">
                                 <a href="https://uamo11.github.io/yCodeIAs/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
-                                    Ver web
-                                    <svg class="arrow-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                                    <span data-i18n="ycode_btn_web">View web</span>
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
                                 </a>
-                                <a href="https://github.com/uamo11/yCodeIAs" target="_blank" rel="noopener noreferrer" class="btn btn-outline" title="Repositorio en GitHub">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
-                                    GitHub
+                                <a href="https://github.com/uamo11/yCodeIAs" target="_blank" rel="noopener noreferrer" class="btn btn-outline" title="GitHub Repository">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+                                    <span data-i18n="ycode_btn_github">GitHub</span>
                                 </a>
-                                <a href="https://github.com/uamo11/yCodeIAs/releases/latest/download/yCode-release.apk" class="btn btn-apk" title="Descargar APK v1.0.6 (20.1 MB)">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-                                    APK (20 MB)
+                                <a href="https://github.com/uamo11/yCodeIAs/releases/latest/download/yCode-release.apk" class="btn btn-apk" title="Download APK v1.0.6 (20.1 MB)">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                                    <span data-i18n="ycode_btn_apk">APK (20 MB)</span>
                                 </a>
                             </div>
                         </div>
@@ -388,27 +408,27 @@
                                 <div class="project-icon-box glow-ynotes">
                                     <picture>
                                         <source srcset="/assets/ynotes.webp" type="image/webp">
-                                        <img src="/assets/ynotes.png" alt="Logo de yNotes" width="64" height="64" loading="lazy">
+                                        <img src="/assets/ynotes.png" alt="yNotes logo" width="56" height="56" loading="lazy">
                                     </picture>
                                 </div>
                                 <div class="card-titles">
-                                    <h3 class="card-title">yNotes</h3>
-                                    <p class="card-tagline">App de notas moderna y bonita para Android desarrollada con Jetpack Compose.</p>
+                                    <h3 class="card-title" data-i18n="ynotes_title">yNotes</h3>
+                                    <p class="card-tagline" data-i18n="ynotes_tagline">Beautiful, clean note-taking app for Android built with Jetpack Compose.</p>
                                 </div>
                             </div>
 
                             <ul class="card-features">
                                 <li class="card-feature feat-ynotes">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                                    <span>Zona segura protegida para resguardar tus notas confidenciales.</span>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                                    <span data-i18n="ynotes_feat_1">Secure vault to protect your confidential notes and sensitive documents.</span>
                                 </li>
                                 <li class="card-feature feat-ynotes">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/></svg>
-                                    <span>Sistema ágil de cuadernos para estructurar ideas, tareas y proyectos.</span>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"/></svg>
+                                    <span data-i18n="ynotes_feat_2">Intuitive notebook system to organize thoughts, tasks, and code snippets.</span>
                                 </li>
                                 <li class="card-feature feat-ynotes">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg>
-                                    <span>Soporte fluido para Markdown y apertura de apps desde la zona segura.</span>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg>
+                                    <span data-i18n="ynotes_feat_3">Live Markdown rendering and direct app launching from the secure vault.</span>
                                 </li>
                             </ul>
                         </div>
@@ -416,23 +436,23 @@
                         <div class="card-bottom">
                             <div class="tech-chips">
                                 <span class="tech-chip">Android</span>
-                                <span class="tech-chip">Jetpack Compose</span>
+                                <span class="tech-chip">Compose</span>
                                 <span class="tech-chip">Material 3</span>
                                 <span class="tech-chip">Markdown</span>
                             </div>
 
                             <div class="card-actions">
                                 <a href="https://uamo11.github.io/ynotes/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
-                                    Ver web
-                                    <svg class="arrow-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                                    <span data-i18n="ynotes_btn_web">View web</span>
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
                                 </a>
-                                <a href="https://github.com/uamo11/ynotes" target="_blank" rel="noopener noreferrer" class="btn btn-outline" title="Repositorio en GitHub">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
-                                    GitHub
+                                <a href="https://github.com/uamo11/ynotes" target="_blank" rel="noopener noreferrer" class="btn btn-outline" title="GitHub Repository">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+                                    <span data-i18n="ynotes_btn_github">GitHub</span>
                                 </a>
-                                <a href="https://github.com/uamo11/ynotes/releases/latest/download/app-release.apk" class="btn btn-apk" title="Descargar APK v1.0.13 (3.4 MB)">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-                                    APK (3.4 MB)
+                                <a href="https://github.com/uamo11/ynotes/releases/latest/download/app-release.apk" class="btn btn-apk" title="Download APK v1.0.13 (3.4 MB)">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                                    <span data-i18n="ynotes_btn_apk">APK (3.4 MB)</span>
                                 </a>
                             </div>
                         </div>
@@ -445,27 +465,27 @@
                                 <div class="project-icon-box glow-lwbrowser">
                                     <picture>
                                         <source srcset="/assets/lwbrowser.webp" type="image/webp">
-                                        <img src="/assets/lwbrowser.png" alt="Logo de lwBrowser" width="64" height="64" loading="lazy">
+                                        <img src="/assets/lwbrowser.png" alt="lwBrowser logo" width="56" height="56" loading="lazy">
                                     </picture>
                                 </div>
                                 <div class="card-titles">
-                                    <h3 class="card-title">lwBrowser</h3>
-                                    <p class="card-tagline">Navegador Android ultraligero de ~4.5 MB, veloz y con interfaz ergonómica.</p>
+                                    <h3 class="card-title" data-i18n="lwbrowser_title">lwBrowser</h3>
+                                    <p class="card-tagline" data-i18n="lwbrowser_tagline">Ultra-lightweight ~4.5 MB Android browser: blazing-fast with ergonomic one-handed UI.</p>
                                 </div>
                             </div>
 
                             <ul class="card-features">
                                 <li class="card-feature feat-lwbrowser">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                                    <span>Bloqueador de anuncios uBlock y scripts de rastreo integrado en memoria.</span>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                                    <span data-i18n="lwbrowser_feat_1">Integrated in-memory uBlock ad &amp; tracking script filter with zero latency.</span>
                                 </li>
                                 <li class="card-feature feat-lwbrowser">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-                                    <span>Modo oscuro inteligente adaptado automáticamente al sistema operativo.</span>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+                                    <span data-i18n="lwbrowser_feat_2">Intelligent dark mode automatically matched to system OS preferences.</span>
                                 </li>
                                 <li class="card-feature feat-lwbrowser">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><line x1="3" x2="21" y1="17" y2="17"/></svg>
-                                    <span>Menú inferior diseñado para uso cómodo a una sola mano, modo lectura e incógnito.</span>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><line x1="3" x2="21" y1="17" y2="17"/></svg>
+                                    <span data-i18n="lwbrowser_feat_3">Ergonomic bottom navigation designed for comfortable one-handed use, reader &amp; incognito mode.</span>
                                 </li>
                             </ul>
                         </div>
@@ -480,16 +500,16 @@
 
                             <div class="card-actions">
                                 <a href="https://uamo11.github.io/lwBrowser/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
-                                    Ver web
-                                    <svg class="arrow-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                                    <span data-i18n="lwbrowser_btn_web">View web</span>
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
                                 </a>
-                                <a href="https://github.com/uamo11/lwBrowser" target="_blank" rel="noopener noreferrer" class="btn btn-outline" title="Repositorio en GitHub">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
-                                    GitHub
+                                <a href="https://github.com/uamo11/lwBrowser" target="_blank" rel="noopener noreferrer" class="btn btn-outline" title="GitHub Repository">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+                                    <span data-i18n="lwbrowser_btn_github">GitHub</span>
                                 </a>
-                                <a href="https://github.com/uamo11/lwBrowser/releases/latest/download/lw.apk" class="btn btn-apk" title="Descargar APK v1.7.5 (4.5 MB)">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-                                    APK (4.5 MB)
+                                <a href="https://github.com/uamo11/lwBrowser/releases/latest/download/lw.apk" class="btn btn-apk" title="Download APK v1.7.5 (4.5 MB)">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                                    <span data-i18n="lwbrowser_btn_apk">APK (4.5 MB)</span>
                                 </a>
                             </div>
                         </div>
@@ -506,18 +526,18 @@
                     <div class="research-banner-inner">
                         <div class="research-text">
                             <span class="research-badge">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/></svg>
-                                Análisis Técnico & Reversing
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/></svg>
+                                <span data-i18n="research_badge">Technical Analysis &amp; Reversing</span>
                             </span>
-                            <h2 class="research-title">Investigaciones de código y Unreal Engine</h2>
-                            <p class="research-desc">
-                                Documentación técnica sobre volcados de memoria, estructuras internas de librerías (.so), descifrado de transforms y análisis profundo de ejecutables en Android ARM64.
+                            <h2 class="research-title" data-i18n="research_title">Code and Unreal Engine Research</h2>
+                            <p class="research-desc" data-i18n="research_desc">
+                                In-depth technical write-ups on memory dumps, shared library (.so) internal structures, transform decryption, and binary analysis on Android ARM64.
                             </p>
                         </div>
                         <div class="research-cta">
                             <a href="/blog" class="btn btn-primary btn-lg">
-                                Explorar Investigaciones
-                                <svg class="arrow-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                                <span data-i18n="research_cta">Explore Research</span>
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
                             </a>
                         </div>
                     </div>
@@ -530,30 +550,30 @@
             <div class="container">
                 <div class="contact-wrap reveal">
                     <div class="contact-card">
-                        <span class="section-kicker">Comunicación Directa</span>
-                        <h2 class="section-title">Hablemos de código y proyectos</h2>
-                        <p class="section-subtitle">
-                            ¿Preguntas sobre las herramientas, colaboraciones técnicas o reportes de bugs? Escríbenos directamente o revisa los repositorios en GitHub.
+                        <span class="section-kicker" data-i18n="contact_kicker">Direct Communication</span>
+                        <h2 class="section-title" data-i18n="contact_title">Let's talk code &amp; projects</h2>
+                        <p class="section-subtitle" data-i18n="contact_sub">
+                            Have questions about our tools, technical inquiries, or bug reports? Reach out directly or check the GitHub repositories.
                         </p>
 
                         <div class="contact-channels">
                             <!-- Correo con botón copiar -->
                             <div class="email-copy-pill">
                                 <span>support@uam.lol</span>
-                                <button type="button" class="btn-copy" id="copyEmailBtn" aria-label="Copiar correo electrónico al portapapeles">
-                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-                                    <span id="copyBtnText">Copiar</span>
+                                <button type="button" class="btn-copy" id="copyEmailBtn" aria-label="Copy email address to clipboard" data-i18n-attr="aria-label:contact_copy_btn">
+                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                                    <span id="copyBtnText" data-i18n="contact_copy_btn">Copy</span>
                                 </button>
                             </div>
 
                             <a href="mailto:support@uam.lol" class="btn btn-outline">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-                                Enviar email
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                                <span data-i18n="contact_send_email">Send email</span>
                             </a>
 
                             <a href="https://github.com/uamo11" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
-                                Perfil en GitHub
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+                                <span data-i18n="contact_github_profile">GitHub Profile</span>
                             </a>
                         </div>
                     </div>
@@ -568,20 +588,20 @@
             <div class="footer-grid">
                 <div class="footer-brand">
                     <a href="#inicio" class="brand">
-                        <img src="/sinfondo-512.png" alt="UAM.lol logo" width="32" height="32">
+                        <img src="/sinfondo-512.png" alt="UAM.lol logo" width="30" height="30" data-i18n-attr="alt:nav_brand_alt">
                         <span>uam.lol</span>
                     </a>
-                    <p>
-                        Herramientas compactas, desarrollo nativo e ingeniería inversa aplicada para motores y entornos móviles.
+                    <p data-i18n="footer_desc">
+                        Compact tools, native mobile development, and applied reverse engineering for game engines and modern platforms.
                     </p>
                     <div class="chinese-friendship-box">
                         <div class="chinese-text">欢迎来到 UAM.lol，交个朋友吧！</div>
-                        <div class="chinese-trans">¡Bienvenido a UAM.lol, seamos amigos!</div>
+                        <div class="chinese-trans" data-i18n="footer_chinese_trans">Welcome to UAM.lol, let's be friends!</div>
                     </div>
                 </div>
 
                 <div class="footer-col">
-                    <h4>Proyectos</h4>
+                    <h4 data-i18n="footer_col_projects">Projects</h4>
                     <ul>
                         <li><a href="/mcp">MCP Lector</a></li>
                         <li><a href="https://uamo11.github.io/yCodeIAs/" target="_blank" rel="noopener noreferrer">yCode</a></li>
@@ -591,17 +611,17 @@
                 </div>
 
                 <div class="footer-col">
-                    <h4>Recursos</h4>
+                    <h4 data-i18n="footer_col_resources">Resources</h4>
                     <ul>
-                        <li><a href="/blog">Investigaciones (Blog)</a></li>
-                        <li><a href="/docs.html">Documentación</a></li>
+                        <li><a href="/blog" data-i18n="nav_research">Research</a></li>
+                        <li><a href="/docs.html">Docs</a></li>
                         <li><a href="/sitemap.xml">Sitemap</a></li>
-                        <li><a href="/china">中文 · Versión en chino</a></li>
+                        <li><a href="/china" data-i18n="btn_chinese">中文 · View in Chinese</a></li>
                     </ul>
                 </div>
 
                 <div class="footer-col">
-                    <h4>Contacto & Redes</h4>
+                    <h4 data-i18n="footer_col_contact">Contact &amp; Social</h4>
                     <ul>
                         <li><a href="mailto:support@uam.lol">support@uam.lol</a></li>
                         <li><a href="https://github.com/uamo11" target="_blank" rel="noopener noreferrer">GitHub /uamo11</a></li>
@@ -611,23 +631,24 @@
             </div>
 
             <div class="footer-bottom">
-                <span>© 2026 uam.lol · Todos los derechos reservados.</span>
+                <span data-i18n="footer_rights">© 2026 uam.lol · All rights reserved.</span>
                 <div class="footer-socials">
                     <a href="https://github.com/uamo11" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
                     </a>
                     <a href="https://t.me/Linx12_ESP" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
                     </a>
                     <a href="mailto:support@uam.lol" aria-label="Email">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
                     </a>
                 </div>
             </div>
         </div>
     </footer>
 
-    <!-- Script exclusivo del Home -->
+    <!-- Scripts exclusivos del Home -->
+    <script src="/js/i18n.js"></script>
     <script src="/js/home.js"></script>
 </body>
 </html>

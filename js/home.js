@@ -74,15 +74,16 @@
 
   if (copyBtn) {
     copyBtn.addEventListener('click', function () {
-      var email = 'support@uam.lol';
-      var origText = copyText ? copyText.textContent : 'Copiar';
+      var isEs = (document.documentElement.lang || 'en').indexOf('es') === 0;
+      var copiedMsg = isEs ? '¡Copiado!' : 'Copied!';
+      var normalMsg = isEs ? 'Copiar' : 'Copy';
 
       function showSuccess() {
         copyBtn.classList.add('copied');
-        if (copyText) copyText.textContent = '¡Copiado!';
+        if (copyText) copyText.textContent = copiedMsg;
         setTimeout(function () {
           copyBtn.classList.remove('copied');
-          if (copyText) copyText.textContent = origText;
+          if (copyText) copyText.textContent = normalMsg;
         }, 2200);
       }
 
